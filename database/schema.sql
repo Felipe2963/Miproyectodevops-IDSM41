@@ -125,3 +125,16 @@ CREATE TABLE IF NOT EXISTS actividades (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS comentarios (
+    id_comentario INT AUTO_INCREMENT PRIMARY KEY,
+    id_tarea INT NOT NULL,
+    id_usuario INT NOT NULL,
+    contenido VARCHAR(2000) NOT NULL,
+    fecha_publicacion TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    INDEX idx_comentarios_tarea_fecha (id_tarea, fecha_publicacion, id_comentario),
+    FOREIGN KEY (id_tarea) REFERENCES tareas(id_tarea)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;

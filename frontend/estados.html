@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Estados de tareas | MyProyectoDevOps</title>
     <link rel="stylesheet" href="/assets/projects.css">
+    <link rel="stylesheet" href="/assets/comentarios.css">
     <script src="/assets/estados.js" defer></script>
+    <script src="/assets/comentarios.js" defer></script>
 </head>
 <body>
     <header class="header">
@@ -32,6 +34,21 @@
                 </div>
             </form>
             <p id="mensaje" role="status" aria-live="polite"></p>
+        </section>
+        <section class="panel comentarios" aria-labelledby="comentarios-titulo">
+            <h2 id="comentarios-titulo">Comentarios de tareas</h2>
+            <label for="comentarios-tarea">Tarea para comentar</label>
+            <select id="comentarios-tarea" disabled></select>
+            <div id="comentarios-lista"></div>
+            <form id="comentarios-form" hidden>
+                <label for="comentarios-contenido">Comentario</label>
+                <textarea id="comentarios-contenido" rows="3" maxlength="2000" required></textarea>
+                <div class="buttons">
+                    <button id="comentarios-enviar">Publicar comentario</button>
+                    <button type="button" id="comentarios-cancelar" class="secondary" hidden>Cancelar edición</button>
+                </div>
+            </form>
+            <p id="comentarios-mensaje" role="status"></p>
         </section>
     </main>
 </body>

@@ -1,5 +1,6 @@
 const express = require('express');
 const pool = require('../database/connection');
+const comentarios = require('./comentarios');
 
 const router = express.Router();
 
@@ -39,6 +40,9 @@ function validarId(req, res, next) {
     req.taskId = id;
     next();
 }
+
+router.get('/comentarios', comentarios.listaTareas);
+router.use('/:id/comentarios', validarId, comentarios.router);
 
 // Validar fechas
 function fechaValida(fecha) {

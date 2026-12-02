@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../database/connection');
 const comentarios = require('./comentarios');
+const { registrarActividad } = require('./audit');
 
 const router = express.Router();
 
@@ -266,6 +267,15 @@ router.post('/', async (req, res) => {
             ]
         );
 
+        await registrarActividad({
+            idUsuario,
+            accion: 'CREAR_TAREA',
+            entidad: 'tarea',
+            idEntidad: resultado.insertId,
+            descripcion: `Se creó la tarea "${t.titulo}" en el proyecto ${t.id_proyecto}.`,
+            estadoNuevo: t.estado
+        });
+
         res.status(201).json({
             mensaje: 'Tarea creada correctamente.',
             id_tarea: resultado.insertId
@@ -370,20 +380,49 @@ router.patch('/:id/estado', validarId, async (req, res) => {
     }
 
     try {
-        const [resultado] = await pool.execute(
-            `UPDATE tareas t
+        const idUsuario = req.session.usuario.id_usuario;
+        const [tareasEncontradas] = await pool.execute(
+            `SELECT t.estado, t.titulo
+             FROM tareas t
              INNER JOIN proyectos p ON t.id_proyecto = p.id_proyecto
-             SET t.estado = ?
              WHERE t.id_tarea = ? AND p.id_usuario = ?`,
-            [estado, req.taskId, req.session.usuario.id_usuario]
+            [req.taskId, idUsuario]
         );
-        if (resultado.affectedRows === 0) {
+
+        if (tareasEncontradas.length === 0) {
             return res.status(404).json({ mensaje: 'Tarea no encontrada.' });
         }
+
+        const estadoAnterior = tareasEncontradas[0].estado;
+        const tituloTarea = tareasEncontradas[0].titulo;
+
+        if (estadoAnterior !== estado) {
+            await pool.execute(
+                `UPDATE tareas t
+                 INNER JOIN proyectos p ON t.id_proyecto = p.id_proyecto
+                 SET t.estado = ?
+                 WHERE t.id_tarea = ? AND p.id_usuario = ?`,
+                [estado, req.taskId, idUsuario]
+            );
+
+            await registrarActividad({
+                idUsuario,
+                accion: 'CAMBIAR_ESTADO',
+                entidad: 'tarea',
+                idEntidad: req.taskId,
+                descripcion: `Se cambió el estado de la tarea "${tituloTarea}" de ${estadoAnterior} a ${estado}.`,
+                estadoAnterior,
+                estadoNuevo: estado
+            });
+        }
+
         res.json({
-            mensaje: 'Estado actualizado correctamente.',
+            mensaje: estadoAnterior === estado
+                ? 'La tarea ya tenía ese estado.'
+                : 'Estado actualizado correctamente.',
             id_tarea: req.taskId,
-            estado
+            estado,
+            estado_anterior: estadoAnterior
         });
     } catch (error) {
         console.error('Error al cambiar estado:', error);

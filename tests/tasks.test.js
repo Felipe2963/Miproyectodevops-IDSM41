@@ -74,6 +74,31 @@ describe('CRUD de tareas', () => {
         expect(respuesta.body.id_tarea).toBe(25);
     });
 
+
+    test('Cambiar estado registra el estado anterior y el nuevo', async () => {
+        const agent = await iniciarSesion();
+
+        pool.execute
+            .mockResolvedValueOnce([[{ estado: 'pendiente', titulo: 'Tarea de prueba' }]])
+            .mockResolvedValueOnce([{ affectedRows: 1 }])
+            .mockResolvedValueOnce([{ insertId: 90 }]);
+
+        const respuesta = await agent
+            .patch('/api/tareas/25/estado')
+            .send({ estado: 'en_proceso' })
+            .expect(200);
+
+        expect(respuesta.body.estado_anterior).toBe('pendiente');
+        expect(respuesta.body.estado).toBe('en_proceso');
+        expect(pool.execute).toHaveBeenCalledWith(
+            expect.stringContaining('INSERT INTO registros_actividad'),
+            expect.arrayContaining([
+                7, 'CAMBIAR_ESTADO', 'tarea', 25,
+                expect.any(String), 'pendiente', 'en_proceso'
+            ])
+        );
+    });
+
     test('Cambiar descripción de una tarea', async () => {
         const agent = await iniciarSesion();
 

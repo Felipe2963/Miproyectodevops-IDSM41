@@ -53,6 +53,44 @@ const datosProyecto = {
 
 describe('CRUD de proyectos', () => {
 
+    test.each(['get', 'post', 'put', 'delete'])('Rechaza %s sin sesión', async (metodo) => {
+        const ruta = ['get', 'post'].includes(metodo) ? '/api/proyectos' : '/api/proyectos/15';
+
+        await request(app)[metodo](ruta).expect(401);
+
+        expect(pool.execute).not.toHaveBeenCalled();
+    });
+
+    test('Rechaza un proyecto sin nombre', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
+        await agent.post('/api/proyectos').send({ descripcion: 'Sin nombre' }).expect(400);
+
+        expect(pool.execute).not.toHaveBeenCalled();
+    });
+
+    test('Consultar un proyecto por ID devuelve sus datos', async () => {
+        const agent = await iniciarSesion();
+        const proyecto = { id_proyecto: 15, ...datosProyecto, id_usuario: 7 };
+        pool.execute.mockResolvedValueOnce([[proyecto]]);
+
+        const respuesta = await agent.get('/api/proyectos/15').expect(200);
+
+        expect(respuesta.body).toEqual(proyecto);
+        expect(pool.execute).toHaveBeenLastCalledWith(
+            expect.stringContaining('WHERE id_proyecto = ? AND id_usuario = ?'),
+            [15, 7]
+        );
+    });
+
+    test('Consultar un proyecto no disponible devuelve 404', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockResolvedValueOnce([[]]);
+
+        await agent.get('/api/proyectos/15').expect(404);
+    });
+
     test('Crear proyecto', async () => {
         const agent = await iniciarSesion();
 
@@ -66,7 +104,7 @@ describe('CRUD de proyectos', () => {
             .expect(201);
 
         expect(respuesta.body.id_proyecto).toBe(15);
-        expect(pool.execute).toHaveBeenLastCalledWith(
+        expect(pool.execute).toHaveBeenCalledWith(
             expect.stringContaining('INSERT INTO proyectos'),
             [
                 'Proyecto DevOps',
@@ -76,6 +114,10 @@ describe('CRUD de proyectos', () => {
                 '2026-12-26',
                 7
             ]
+        );
+        expect(pool.execute).toHaveBeenCalledWith(
+            expect.stringContaining('INSERT INTO registros_actividad'),
+            expect.arrayContaining([7, 'CREAR_PROYECTO', 'proyecto', 15])
         );
     });
 

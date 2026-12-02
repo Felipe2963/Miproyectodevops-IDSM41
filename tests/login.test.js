@@ -39,6 +39,15 @@ describe('Inicio de sesión — Issue #3', () => {
         expect(respuesta.body.usuario.correo).toBe(usuario.correo);
         expect(respuesta.body.usuario).not.toHaveProperty('password_hash');
         expect(respuesta.headers['set-cookie']).toBeDefined();
+        expect(pool.execute).toHaveBeenCalledWith(
+            expect.stringContaining('INSERT INTO registros_actividad'),
+            expect.arrayContaining([
+                usuario.id_usuario,
+                'INICIO_SESION',
+                'usuario',
+                usuario.id_usuario
+            ])
+        );
 
         const sesion = await agente.get('/api/auth/sesion');
 

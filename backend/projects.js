@@ -1,6 +1,7 @@
 
 const express = require('express');
 const pool = require('../database/connection');
+const { registrarActividad } = require('./audit');
 
 const router = express.Router();
 
@@ -202,6 +203,14 @@ router.post('/', async (req, res) => {
                 idUsuario
             ]
         );
+
+        await registrarActividad({
+            idUsuario,
+            accion: 'CREAR_PROYECTO',
+            entidad: 'proyecto',
+            idEntidad: resultado.insertId,
+            descripcion: `Se creó el proyecto "${p.nombre}".`
+        });
 
         res.status(201).json({
             mensaje: 'Proyecto creado correctamente.',

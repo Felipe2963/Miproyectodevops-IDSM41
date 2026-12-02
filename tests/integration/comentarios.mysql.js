@@ -92,7 +92,10 @@ async function main() {
     } finally {
         try {
             if (proyecto) await pool.execute('DELETE FROM proyectos WHERE id_proyecto = ?', [proyecto]);
-            for (const id of usuarios) await pool.execute('DELETE FROM usuarios WHERE id_usuario = ?', [id]);
+            for (const id of usuarios) {
+                await pool.execute('DELETE FROM registros_actividad WHERE id_usuario = ?', [id]);
+                await pool.execute('DELETE FROM usuarios WHERE id_usuario = ?', [id]);
+            }
         } finally {
             await pool.end();
         }

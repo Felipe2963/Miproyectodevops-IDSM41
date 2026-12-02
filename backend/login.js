@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../database/connection');
+const { registrarActividad } = require('./audit');
 
 const router = express.Router();
 
@@ -62,6 +63,14 @@ router.post('/login', async (req, res) => {
                 if (error) return reject(error);
                 resolve();
             });
+        });
+
+        await registrarActividad({
+            idUsuario: usuario.id_usuario,
+            accion: 'INICIO_SESION',
+            entidad: 'usuario',
+            idEntidad: usuario.id_usuario,
+            descripcion: `El usuario ${usuario.nombre} inició sesión correctamente.`
         });
 
         return res.status(200).json({

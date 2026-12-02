@@ -6,6 +6,7 @@ const loginRouter = require('./backend/login');
 const projectsRouter = require('./backend/projects');
 const responsablesRouter = require('./backend/responsables');
 const tasksRouter = require('./backend/tasks');
+const activitiesRouter = require('./backend/activities');
 const sessionMiddleware = require('./backend/session');
 
 const app = express();
@@ -32,6 +33,7 @@ app.get('/responsables', (req, res) => {
 
 //Rutas de tareas
 app.use('/api/tareas', tasksRouter);
+app.use('/api/actividades', activitiesRouter);
 
 app.get('/estados', (req, res) => {
     if (!req.session?.usuario) return res.redirect('/login/');

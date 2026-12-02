@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="/assets/projects.css">
+    <link rel="stylesheet" href="/assets/dashboard/dashboard.css">
+    <script src="/assets/dashboard/dashboard.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div>
+            <h1>MyProyectoDevOps</h1>
+            <p>Administración de proyectos</p>
+        </div>
+
+        <nav aria-label="Navegación principal">
+            <a href="/dashboard" class="link-login" aria-current="page">Dashboard</a> |
+            <a href="/estados" class="link-login">Estados de tareas</a> |
+            <a href="/responsables" class="link-login">Responsables</a> |
+            <a href="/login/" class="link-login">Inicio</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <h2 class="dashboard-titulo">Dashboard de seguimiento</h2>
+
+        <p id="mensaje" role="status">Cargando proyectos y tareas…</p>
+
+        <div id="contenido" hidden>
+            <dl class="indicadores" aria-label="Resumen de proyectos y tareas">
+                <div class="indicador">
+                    <dt>Total de proyectos</dt>
+                    <dd id="total-proyectos"></dd>
+                </div>
+                <div class="indicador">
+                    <dt>Total de tareas</dt>
+                    <dd id="total-tareas"></dd>
+                </div>
+                <div class="indicador">
+                    <dt>Pendientes</dt>
+                    <dd id="pendientes"></dd>
+                </div>
+                <div class="indicador">
+                    <dt>Finalizadas</dt>
+                    <dd id="finalizadas"></dd>
+                </div>
+            </dl>
+
+            <div class="resumen-proyectos">
+                <section class="panel-dashboard panel-grafica">
+                    <h3>Tareas por proyecto</h3>
+                    <ul id="grafica-proyectos" class="grafica"></ul>
+
+                    <div class="leyenda" aria-label="Estados de las tareas">
+                        <span class="texto-pendiente">Pendiente</span>
+                        <span class="texto-proceso">En proceso</span>
+                        <span class="texto-finalizada">Finalizada</span>
+                    </div>
+                </section>
+
+                <section class="panel-dashboard">
+                    <h3><a class="enlace-proyectos" href="/projects">Mis proyectos</a></h3>
+                    <ul id="lista-proyectos" class="lista-proyectos"></ul>
+                </section>
+            </div>
+
+            <div class="tablero" aria-label="Tareas agrupadas por estado">
+                <section class="columna">
+                    <h3 class="cabecera-pendiente">Pendientes</h3>
+                    <ul id="tareas-pendientes" class="lista-tareas"></ul>
+                </section>
+
+                <section class="columna">
+                    <h3 class="cabecera-proceso">En proceso</h3>
+                    <ul id="tareas-proceso" class="lista-tareas"></ul>
+                </section>
+
+                <section class="columna">
+                    <h3 class="cabecera-finalizada">Finalizadas</h3>
+                    <ul id="tareas-finalizadas" class="lista-tareas"></ul>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estados de tareas | MyProyectoDevOps</title>
+    <link rel="stylesheet" href="/assets/projects.css">
+    <script src="/assets/estados.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div><h1>MyProyectoDevOps</h1><p>Cambio de estado de tareas</p></div>
+        <a href="/projects" class="link-login">Proyectos</a>
+    </header>
+    <main class="container">
+        <section class="panel">
+            <h2>Estado de una tarea</h2>
+            <p>Selecciona una tarea de tus proyectos para actualizar su estado.</p>
+            <form id="estado-form">
+                <label for="tarea">Tarea</label>
+                <select id="tarea" required disabled><option value="">Cargando tareas...</option></select>
+                <p>Estado actual: <strong id="estado-actual">Selecciona una tarea</strong></p>
+                <label for="estado">Nuevo estado</label>
+                <select id="estado" required disabled>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en_proceso">En proceso</option>
+                    <option value="completada">Finalizada</option>
+                </select>
+                <div class="buttons">
+                    <button id="guardar" disabled>Guardar estado</button>
+                    <button id="recargar" type="button" class="secondary">Recargar tareas</button>
+                </div>
+            </form>
+            <p id="mensaje" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+</body>
+</html>

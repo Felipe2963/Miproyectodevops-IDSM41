@@ -1,7 +1,11 @@
 const express = require('express');
 const pool = require('../database/connection');
-const comentarios = require('./comentarios');
 const { registrarActividad } = require('./audit');
+const {
+    TIPOS_NOTIFICACION,
+    notificarUsuarios,
+    contenidoCambioEstado
+} = require('./notificationService');
 
 const router = express.Router();
 
@@ -41,9 +45,6 @@ function validarId(req, res, next) {
     req.taskId = id;
     next();
 }
-
-router.get('/comentarios', comentarios.listaTareas);
-router.use('/:id/comentarios', validarId, comentarios.router);
 
 // Validar fechas
 function fechaValida(fecha) {
@@ -167,13 +168,67 @@ router.get('/', async (req, res) => {
             [idUsuario]
         );
 
-        res.json(tareas);
+        if (tareas.length === 0) return res.json(tareas);
+
+        const [asignaciones] = await pool.execute(
+            `SELECT r.id_tarea, u.nombre
+             FROM responsables r
+             INNER JOIN usuarios u ON u.id_usuario = r.id_usuario
+             INNER JOIN tareas t ON t.id_tarea = r.id_tarea
+             INNER JOIN proyectos p ON p.id_proyecto = t.id_proyecto
+             WHERE p.id_usuario = ?`,
+            [idUsuario]
+        );
+
+        const responsablesPorTarea = new Map();
+        for (const { id_tarea, nombre } of asignaciones) {
+            if (!responsablesPorTarea.has(id_tarea)) responsablesPorTarea.set(id_tarea, []);
+            responsablesPorTarea.get(id_tarea).push(nombre);
+        }
+
+        res.json(tareas.map(tarea => ({
+            ...tarea,
+            responsables: responsablesPorTarea.get(tarea.id_tarea) ?? []
+        })));
 
     } catch (error) {
         console.error('Error al listar tareas:', error);
 
         res.status(500).json({
             mensaje: 'No se pudieron consultar las tareas.'
+        });
+    }
+});
+
+// Listar las tareas asignadas al usuario autenticado.
+router.get('/asignadas', async (req, res) => {
+    try {
+        const idUsuario = req.session.usuario.id_usuario;
+        const [tareas] = await pool.execute(
+            `SELECT
+                t.id_tarea,
+                t.titulo,
+                t.descripcion,
+                t.estado,
+                t.prioridad,
+                DATE_FORMAT(t.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+                DATE_FORMAT(t.fecha_vencimiento, '%Y-%m-%d') AS fecha_vencimiento,
+                t.id_proyecto,
+                p.nombre AS nombre_proyecto,
+                r.fecha_asignacion
+             FROM responsables r
+             INNER JOIN tareas t ON t.id_tarea = r.id_tarea
+             INNER JOIN proyectos p ON p.id_proyecto = t.id_proyecto
+             WHERE r.id_usuario = ?
+             ORDER BY r.fecha_asignacion DESC, t.fecha_creacion DESC`,
+            [idUsuario]
+        );
+
+        res.json(tareas);
+    } catch (error) {
+        console.error('Error al listar tareas asignadas:', error);
+        res.status(500).json({
+            mensaje: 'No se pudieron consultar las tareas asignadas.'
         });
     }
 });
@@ -307,7 +362,7 @@ router.put('/:id', validarId, async (req, res) => {
 
         // Verificar que la tarea pertenezca a un proyecto del usuario
         const [existentes] = await pool.execute(
-            `SELECT t.id_tarea
+            `SELECT t.id_tarea, t.estado, t.titulo
              FROM tareas t
              INNER JOIN proyectos p
                 ON t.id_proyecto = p.id_proyecto
@@ -358,6 +413,26 @@ router.put('/:id', validarId, async (req, res) => {
             ]
         );
 
+        const tareaExistente = existentes[0];
+        if (tareaExistente.estado !== t.estado) {
+            const [responsables] = await pool.execute(
+                `SELECT id_usuario
+                 FROM responsables
+                 WHERE id_tarea = ? AND id_usuario <> ?`,
+                [req.taskId, idUsuario]
+            );
+            await notificarUsuarios({
+                idUsuarios: responsables.map(responsable => responsable.id_usuario),
+                idTarea: req.taskId,
+                tipo: TIPOS_NOTIFICACION.CAMBIO_ESTADO,
+                contenido: contenidoCambioEstado(
+                    tareaExistente.titulo,
+                    tareaExistente.estado,
+                    t.estado
+                )
+            });
+        }
+
         res.json({
             mensaje: 'Tarea actualizada correctamente.'
         });
@@ -404,6 +479,19 @@ router.patch('/:id/estado', validarId, async (req, res) => {
                  WHERE t.id_tarea = ? AND p.id_usuario = ?`,
                 [estado, req.taskId, idUsuario]
             );
+
+            const [responsables] = await pool.execute(
+                `SELECT id_usuario
+                 FROM responsables
+                 WHERE id_tarea = ? AND id_usuario <> ?`,
+                [req.taskId, idUsuario]
+            );
+            await notificarUsuarios({
+                idUsuarios: responsables.map(responsable => responsable.id_usuario),
+                idTarea: req.taskId,
+                tipo: TIPOS_NOTIFICACION.CAMBIO_ESTADO,
+                contenido: contenidoCambioEstado(tituloTarea, estadoAnterior, estado)
+            });
 
             await registrarActividad({
                 idUsuario,

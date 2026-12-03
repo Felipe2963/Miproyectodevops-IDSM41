@@ -7,6 +7,8 @@ const projectsRouter = require('./backend/projects');
 const responsablesRouter = require('./backend/responsables');
 const tasksRouter = require('./backend/tasks');
 const activitiesRouter = require('./backend/activities');
+const commentsRouter = require('./backend/comments');
+const notificationsRouter = require('./backend/notifications');
 const sessionMiddleware = require('./backend/session');
 
 const app = express();
@@ -31,9 +33,21 @@ app.get('/responsables', (req, res) => {
     res.sendFile(path.join(frontendPath, 'responsables.html'));
 });
 
+app.get('/tareas', (req, res) => {
+    if (!req.session?.usuario) return res.redirect('/login/');
+    res.sendFile(path.join(frontendPath, 'tasks.html'));
+});
+
+app.get('/notificaciones', (req, res) => {
+    if (!req.session?.usuario) return res.redirect('/login/');
+    res.sendFile(path.join(frontendPath, 'notifications.html'));
+});
+
 //Rutas de tareas
 app.use('/api/tareas', tasksRouter);
+app.use('/api/tareas', commentsRouter);
 app.use('/api/actividades', activitiesRouter);
+app.use('/api/notificaciones', notificationsRouter);
 
 app.get('/estados', (req, res) => {
     if (!req.session?.usuario) return res.redirect('/login/');

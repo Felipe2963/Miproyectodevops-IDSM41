@@ -61,9 +61,28 @@ El archivo SQL contiene la estructura de las siguientes tablas:
 | proyectos | Guarda los proyectos registrados. |
 | tareas | Contiene las tareas de cada proyecto. |
 | responsables | Relaciona usuarios con tareas asignadas. |
+| comentarios | Guarda comentarios de tareas. |
+| notificaciones | Guarda notificaciones por usuario y su estado de lectura. |
 | actividades | Registra las actividades realizadas. |
 
 Las tablas utilizan claves primarias y foráneas para establecer relaciones y mantener la integridad de la información.
+
+Si la base de datos ya existía antes de agregar comentarios y notificaciones, ejecutar también `database/migration_notificaciones.sql` en MySQL Workbench.
+
+## Comentarios y notificaciones
+
+Las menciones se escriben usando el correo registrado del usuario, por ejemplo `@ana@ejemplo.com`.
+
+- En `Proyectos` se crean y administran proyectos. El botón **Tareas** de una fila abre `/tareas` con ese proyecto seleccionado.
+- En `Tareas` (`/tareas`) se crean tareas, se actualizan sus estados, se consultan comentarios y se muestran **Mis tareas asignadas**, incluso si pertenecen a proyectos de otro usuario.
+- Para asignar una tarea, abre `Responsables` (`/responsables`) y selecciona la tarea y el usuario.
+- La página `Notificaciones` (`/notificaciones`) muestra los avisos recibidos. Usa **Actualizar** para volver a consultar y **Marcar como leída** para actualizar el contador.
+- Al abrir o actualizar la bandeja, se crea un recordatorio para cada tarea asignada que vence mañana o ya venció, siempre que no esté completada. Se genera como máximo un recordatorio por tarea y día; si continúa incompleta, vuelve a recordarse al día siguiente.
+- `GET /api/notificaciones` devuelve las últimas notificaciones del usuario autenticado y `contador_no_leidas`.
+- `GET /api/tareas/asignadas` devuelve las tareas asignadas al usuario autenticado.
+- `PATCH /api/notificaciones/:id/leida` marca como leída una notificación propia y devuelve el contador actualizado.
+- `GET /api/tareas/:id/comentarios` consulta comentarios de una tarea propia o asignada.
+- `POST /api/tareas/:id/comentarios` crea un comentario y notifica a los usuarios mencionados.
 
 ## 6. Configurar las variables de entorno
 

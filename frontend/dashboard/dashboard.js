@@ -13,6 +13,14 @@ function calcularTotales(proyectos, tareas) {
     };
 }
 
+function combinarTareas(tareasPropias, tareasAsignadas) {
+    const porId = new Map();
+    for (const tarea of [...tareasAsignadas, ...tareasPropias]) {
+        porId.set(String(tarea.id_tarea), tarea);
+    }
+    return Array.from(porId.values());
+}
+
 function crearElemento(etiqueta, clase, texto) {
     const elemento = document.createElement(etiqueta);
 
@@ -43,16 +51,23 @@ function resumirProyectos(proyectos, tareas) {
     }
 
     for (const tarea of tareas) {
-        const proyecto = resumen.get(String(tarea.id_proyecto));
-        if (!proyecto) continue;
+        const id = String(tarea.id_proyecto);
+        if (!resumen.has(id)) {
+            resumen.set(id, {
+                nombre: tarea.nombre_proyecto,
+                total: 0,
+                porEstado: { pendiente: 0, en_proceso: 0, completada: 0 }
+            });
+        }
 
+        const proyecto = resumen.get(id);
         proyecto.total += 1;
         if (Object.hasOwn(proyecto.porEstado, tarea.estado)) {
             proyecto.porEstado[tarea.estado] += 1;
         }
     }
 
-    return Array.from(resumen.values());
+    return resumen;
 }
 
 function mostrarProyectos(proyectos, tareas) {
@@ -63,16 +78,19 @@ function mostrarProyectos(proyectos, tareas) {
 
     const resumen = resumirProyectos(proyectos, tareas);
 
-    if (resumen.length === 0) {
+    if (proyectos.length === 0) {
+        lista.append(crearElemento('li', 'vacio', 'Sin proyectos propios.'));
+    }
+
+    if (resumen.size === 0) {
         grafica.append(crearElemento('li', 'vacio', 'Sin proyectos para graficar.'));
-        lista.append(crearElemento('li', 'vacio', 'Todavía no tienes proyectos.'));
         return;
     }
 
     // Todos los proyectos usan la misma escala: dos tareas ocupan el doble que una.
-    const maximo = resumen.reduce((mayor, proyecto) => Math.max(mayor, proyecto.total), 1);
+    const maximo = Array.from(resumen.values()).reduce((mayor, proyecto) => Math.max(mayor, proyecto.total), 1);
 
-    for (const proyecto of resumen) {
+    for (const proyecto of resumen.values()) {
         const fila = crearElemento('li', 'fila-grafica');
         const barra = crearElemento('div', 'barra');
         barra.style.setProperty('--ancho', `${100 * proyecto.total / maximo}%`);
@@ -100,7 +118,10 @@ function mostrarProyectos(proyectos, tareas) {
             crearElemento('strong', '', proyecto.total)
         );
         grafica.append(fila);
+    }
 
+    for (const { id_proyecto } of proyectos) {
+        const proyecto = resumen.get(String(id_proyecto));
         const item = crearElemento('li', 'fila-proyecto');
         const unidad = proyecto.total === 1 ? 'tarea' : 'tareas';
 
@@ -139,24 +160,25 @@ async function cargarDashboard() {
     const mensaje = document.getElementById('mensaje');
 
     try {
-        const [respuestaProyectos, respuestaTareas] = await Promise.all([
+        const respuestas = await Promise.all([
             fetch('/api/proyectos'),
-            fetch('/api/tareas')
+            fetch('/api/tareas'),
+            fetch('/api/tareas/asignadas')
         ]);
 
-        if (respuestaProyectos.status === 401 || respuestaTareas.status === 401) {
+        if (respuestas.some(respuesta => respuesta.status === 401)) {
             window.location.replace('/login/');
             return;
         }
 
-        if (!respuestaProyectos.ok || !respuestaTareas.ok) {
+        if (respuestas.some(respuesta => !respuesta.ok)) {
             throw new Error('No se pudieron consultar los datos.');
         }
 
-        const [proyectos, tareas] = await Promise.all([
-            respuestaProyectos.json(),
-            respuestaTareas.json()
-        ]);
+        const [proyectos, tareasPropias, tareasAsignadas] = await Promise.all(
+            respuestas.map(respuesta => respuesta.json())
+        );
+        const tareas = combinarTareas(tareasPropias, tareasAsignadas);
 
         mostrarIndicadores(proyectos, tareas);
         mostrarProyectos(proyectos, tareas);
@@ -175,5 +197,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { calcularTotales };
+    module.exports = { calcularTotales, combinarTareas, resumirProyectos };
 }

@@ -74,6 +74,7 @@ document.getElementById('estado-form').addEventListener('submit', async evento =
         seleccionada.estado = resultado.estado;
         seleccionar();
         informar(resultado.mensaje);
+        window.dispatchEvent(new Event('notifications:refresh'));
     } catch (error) { informar(error.message, true); }
     finally {
         ocupado = false;

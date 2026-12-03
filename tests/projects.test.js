@@ -53,6 +53,43 @@ const datosProyecto = {
 
 describe('CRUD de proyectos', () => {
 
+    test('La pantalla de proyectos se limita a la gestión de proyectos', async () => {
+        const agent = await iniciarSesion();
+        const respuesta = await agent.get('/projects').expect(200);
+
+        expect(respuesta.text).toContain('id="project-form"');
+        expect(respuesta.text).toContain('id="projects-table"');
+        expect(respuesta.text).not.toContain('id="task-form"');
+        expect(respuesta.text).not.toContain('id="assigned-tasks-table"');
+        expect(respuesta.text).not.toContain('id="notification-list"');
+    });
+
+    test('Sirve páginas separadas de tareas y notificaciones bajo sesión', async () => {
+        const agent = await iniciarSesion();
+
+        await agent.get('/tareas')
+            .expect(200)
+            .expect(response => {
+                expect(response.text).toContain('id="task-form"');
+                expect(response.text).toContain('id="assigned-tasks-table"');
+            });
+        await agent.get('/notificaciones')
+            .expect(200)
+            .expect(response => {
+                expect(response.text).toContain('id="notification-list"');
+            });
+    });
+
+    test.each(['/tareas', '/notificaciones'])(
+        'Protege la página %s sin sesión',
+        async ruta => {
+            await request(app)
+                .get(ruta)
+                .expect(302)
+                .expect('Location', '/login/');
+        }
+    );
+
     test.each(['get', 'post', 'put', 'delete'])('Rechaza %s sin sesión', async (metodo) => {
         const ruta = ['get', 'post'].includes(metodo) ? '/api/proyectos' : '/api/proyectos/15';
 

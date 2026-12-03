@@ -1,26 +1,18 @@
 .dashboard {
-    --tinta: #172033;
-    --secundario: #526075;
-    --borde: #d5dfeb;
-    --amarillo: #ffd255;
-    --lila: #c5a2ee;
-    --azul: #519df0;
-
-    width: 90%;
-    max-width: 1440px;
-    margin: 32px auto 48px;
-    color: var(--tinta);
+    --secundario: #65748b;
+    --borde: #e1e8f1;
+    --pendiente: #8496b0;
+    --proceso: #3159d9;
+    --finalizada: #172b55;
 }
 
-.dashboard-titulo {
-    margin: 0 0 24px;
-    color: var(--tinta);
-    font-size: 32px;
-    letter-spacing: -0.8px;
+.dashboard .page-shortcuts {
+    margin-bottom: 18px;
 }
 
 .dashboard h3 {
     margin: 0;
+    color: #244b91;
     font-size: 21px;
     line-height: 1.25;
 }
@@ -82,8 +74,8 @@
 }
 
 .panel-grafica {
-    background: #e6f3fe;
-    border-color: #d2e6f7;
+    background: #f4f7fb;
+    border-color: #dfe7f2;
 }
 
 .dashboard .grafica,
@@ -125,29 +117,30 @@
 }
 
 .segmento.pendiente {
-    background: var(--amarillo);
+    background: var(--pendiente);
 }
 
 .segmento.en_proceso {
-    background: var(--lila);
+    background: var(--proceso);
 }
 
 .segmento.completada {
-    background: var(--azul);
+    background: var(--finalizada);
 }
 
 .leyenda {
     display: flex;
     justify-content: center;
-    gap: 28px;
+    flex-wrap: wrap;
+    gap: 8px 28px;
     margin-top: 22px;
     font-size: 14px;
     font-weight: 700;
 }
 
-.texto-pendiente { color: #805600; }
-.texto-proceso { color: #73429d; }
-.texto-finalizada { color: #195aab; }
+.texto-pendiente { color: #526581; }
+.texto-proceso { color: #3159d9; }
+.texto-finalizada { color: #172b55; }
 
 .enlace-proyectos {
     color: inherit;
@@ -196,9 +189,9 @@
     font-size: 19px;
 }
 
-.cabecera-pendiente { background: #fff0be; }
-.cabecera-proceso { background: #e8d9fc; }
-.cabecera-finalizada { background: #d1e8ff; }
+.cabecera-pendiente { background: #eff3f8; }
+.cabecera-proceso { background: #eaf1ff; }
+.cabecera-finalizada { background: #dce6fa; }
 
 .dashboard .lista-tareas {
     display: grid;
@@ -227,4 +220,25 @@
 
 #mensaje.error {
     color: #9c3025;
+}
+@media (max-width: 800px) {
+    .indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resumen-proyectos,
+    .tablero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 400px) {
+    .fila-grafica {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 3ch;
+        gap: 8px;
+    }
+
+    .indicador {
+        padding: 14px;
+    }
 }

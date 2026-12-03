@@ -68,23 +68,23 @@ async function main() {
             'INSERT INTO responsables (id_tarea, id_usuario) VALUES (?, ?)',
             [tarea.insertId, responsable.id]
         );
-        const tareas = await responsable.sesion.get('/api/tareas/comentarios').expect(200);
+        const tareas = await responsable.sesion.get('/api/tareas/comentarios/disponibles').expect(200);
         assert.ok(tareas.body.some(item => item.id_tarea === tarea.insertId));
         const primero = await autor.sesion.post(ruta).send({ contenido: 'Primero' }).expect(201);
         await responsable.sesion.post(ruta).send({ contenido: 'Segundo' }).expect(201);
         const historial = await responsable.sesion.get(ruta).expect(200);
-        assert.deepEqual(historial.body.map(item => item.contenido), ['Primero', 'Segundo']);
-        assert.equal(historial.body[0].autor, 'Autor de prueba');
-        assert.ok(Number.isFinite(Date.parse(historial.body[0].fecha_publicacion)));
-        assert.deepEqual(historial.body.map(item => item.propio), [0, 1]);
+        assert.deepEqual(historial.body.map(item => item.contenido), ['Segundo', 'Primero']);
+        assert.equal(historial.body[1].autor, 'Autor de prueba');
+        assert.ok(Number.isFinite(Date.parse(historial.body[1].fecha_publicacion)));
+        assert.deepEqual(historial.body.map(item => item.propio), [1, 0]);
 
         const comentario = `${ruta}/${primero.body.id_comentario}`;
         await responsable.sesion.patch(comentario).send({ contenido: 'Ajeno' }).expect(404);
         await responsable.sesion.delete(comentario).expect(404);
         await autor.sesion.patch(comentario).send({ contenido: 'Editado' }).expect(204);
         const editado = await autor.sesion.get(ruta).expect(200);
-        assert.equal(editado.body[0].contenido, 'Editado');
-        assert.equal(editado.body[0].fecha_publicacion, historial.body[0].fecha_publicacion);
+        assert.equal(editado.body[1].contenido, 'Editado');
+        assert.equal(editado.body[1].fecha_publicacion, historial.body[1].fecha_publicacion);
         await autor.sesion.delete(comentario).expect(204);
         const restante = await autor.sesion.get(ruta).expect(200);
         assert.deepEqual(restante.body.map(item => item.contenido), ['Segundo']);

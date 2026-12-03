@@ -131,7 +131,7 @@
     });
 
     ejecutar(async () => {
-        const tareas = await api('/comentarios');
+        const tareas = await api('/comentarios/disponibles');
         tarea.replaceChildren(new Option(tareas.length ? 'Selecciona una tarea' : 'No hay tareas disponibles', ''));
         for (const item of tareas) {
             tarea.add(new Option(`${item.nombre_proyecto} / ${item.titulo}`, item.id_tarea));

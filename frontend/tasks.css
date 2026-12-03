@@ -1,0 +1,81 @@
+#tasks-table .task-assignees {
+    min-width: 130px;
+    color: #40516a;
+    overflow-wrap: anywhere;
+}
+
+.task-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 230px;
+}
+
+.task-row-actions button {
+    margin: 0;
+}
+
+.task-dialog-button {
+    border: 1px solid #c9d8f2;
+    background: #eef4ff;
+    color: #244b91;
+}
+
+.task-dialog-button:hover {
+    background: #dfeaff;
+}
+
+#comments-panel {
+    width: min(680px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    border: 1px solid #dfe7f2;
+    color: #172033;
+}
+
+.task-dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.task-dialog-heading h2 {
+    margin: 0;
+    color: #172b55;
+    overflow-wrap: anywhere;
+}
+
+#comments-panel form {
+    padding: 16px;
+    border: 1px solid #e1e8f1;
+    border-radius: 10px;
+    background: #f4f7fb;
+}
+
+#comments-panel form button {
+    justify-self: start;
+}
+
+#comment-message:empty {
+    display: none;
+}
+
+
+.task-assignees button {
+    display: block;
+    margin: 6px 0 0;
+}
+
+#assignment-dialog {
+    border: 1px solid #dfe7f2;
+    color: #172b55;
+}
+
+#assignment-form button {
+    justify-self: start;
+}
+
+#assignment-message:empty {
+    display: none;
+}

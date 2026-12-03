@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app = require('../app');
-const { calcularTotales } = require('../frontend/Dashboard/dashboard.js');
+const { calcularTotales, combinarTareas, resumirProyectos } = require('../frontend/dashboard/dashboard.js');
 
 describe('Dashboard de seguimiento - issue #8', () => {
     test('cuenta los proyectos y las tareas según su estado', () => {
@@ -29,6 +29,29 @@ describe('Dashboard de seguimiento - issue #8', () => {
             tareas: 0,
             pendientes: 0,
             finalizadas: 0
+        });
+    });
+
+    test('cuenta las asignaciones externas y evita duplicar tareas propias asignadas', () => {
+        const proyectos = [{ id_proyecto: 1, nombre: 'Proyecto propio' }];
+        const propia = { id_tarea: 5, id_proyecto: 1, estado: 'completada' };
+        const externa = {
+            id_tarea: 6,
+            id_proyecto: 2,
+            nombre_proyecto: 'Proyecto compartido',
+            estado: 'pendiente'
+        };
+        const tareas = combinarTareas([propia], [{ ...propia, id_tarea: '5' }, externa]);
+        expect(calcularTotales(proyectos, tareas)).toEqual({
+            proyectos: 1,
+            tareas: 2,
+            pendientes: 1,
+            finalizadas: 1
+        });
+        expect(resumirProyectos(proyectos, tareas).get('2')).toMatchObject({
+            nombre: 'Proyecto compartido',
+            total: 1,
+            porEstado: { pendiente: 1 }
         });
     });
 

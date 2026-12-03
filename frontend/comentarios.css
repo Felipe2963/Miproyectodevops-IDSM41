@@ -1,0 +1,100 @@
+.comentarios [hidden] {
+    display: none;
+}
+
+.comentarios :focus-visible {
+    outline: 2px solid #3159d9;
+    outline-offset: 3px;
+}
+
+.comentarios > label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#comentarios-lista:not(:empty) {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.comentario {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.comentario-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    overflow-wrap: anywhere;
+}
+
+.comentario-encabezado strong {
+    color: #172b55;
+}
+
+.comentario-encabezado time {
+    color: #475569;
+    font-size: 0.875rem;
+}
+
+.comentario p {
+    margin: 10px 0 0;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comentario-acciones,
+.comentarios .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.comentario-acciones {
+    margin-top: 12px;
+}
+
+.comentarios button {
+    margin: 0;
+}
+
+.comentario-acciones button {
+    padding: 7px 11px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #244b91;
+}
+
+.comentario-acciones .delete {
+    border-color: #f0c9cc;
+    color: #9f2936;
+}
+
+.comentarios-vacio {
+    margin: 0;
+    padding: 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    color: #475569;
+}
+
+#comentarios-form {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#comentarios-contenido {
+    resize: vertical;
+}
+
+#comentarios-mensaje:empty {
+    display: none;
+}

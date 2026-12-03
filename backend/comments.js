@@ -15,6 +15,35 @@ router.use((req, res, next) => {
     next();
 });
 
+const tareasVisibles = `FROM tareas t
+    JOIN proyectos p ON p.id_proyecto = t.id_proyecto`;
+const acceso = `(p.id_usuario = ? OR EXISTS (
+    SELECT 1 FROM responsables r WHERE r.id_tarea = t.id_tarea AND r.id_usuario = ?
+))`;
+
+function atender(operacion) {
+    return async (req, res) => {
+        try {
+            const usuario = req.session.usuario.id_usuario;
+            await operacion(req, res, usuario);
+        } catch (error) {
+            console.error('Error al gestionar comentarios:', error);
+            res.status(500).json({ mensaje: 'No se pudo completar la operación de comentarios.' });
+        }
+    };
+}
+
+const listaTareas = atender(async (req, res, usuario) => {
+    const [tareas] = await pool.execute(
+        `SELECT t.id_tarea, t.titulo, p.nombre AS nombre_proyecto
+         ${tareasVisibles} WHERE ${acceso} ORDER BY p.nombre, t.titulo, t.id_tarea`,
+        [usuario, usuario]
+    );
+    res.json(tareas);
+});
+
+router.get('/comentarios/disponibles', listaTareas);
+
 function validarIdTarea(req, res, next) {
     const idTarea = Number(req.params.id);
     if (!Number.isSafeInteger(idTarea) || idTarea <= 0) {
@@ -66,13 +95,14 @@ router.get('/:id/comentarios', validarIdTarea, async (req, res) => {
 
         const [comentarios] = await pool.execute(
             `SELECT c.id_comentario, c.id_tarea, c.id_usuario, u.nombre,
-                    c.contenido, c.fecha_comentario
+                    c.contenido, c.fecha_comentario, u.nombre AS autor,
+                    c.fecha_comentario AS fecha_publicacion, (c.id_usuario = ?) AS propio
              FROM comentarios c
              INNER JOIN usuarios u ON u.id_usuario = c.id_usuario
              WHERE c.id_tarea = ?
              ORDER BY c.fecha_comentario DESC, c.id_comentario DESC
              LIMIT 100`,
-            [req.idTarea]
+            [req.session.usuario.id_usuario, req.idTarea]
         );
         res.json(comentarios);
     } catch (error) {
@@ -131,5 +161,47 @@ router.post('/:id/comentarios', validarIdTarea, async (req, res) => {
         res.status(500).json({ mensaje: 'No se pudo crear el comentario.' });
     }
 });
+
+router.param('comentario', (req, res, next, valor) => {
+    const id = Number(valor);
+    if (!/^\d+$/.test(valor) || !Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({ mensaje: 'Identificador de comentario inválido.' });
+    }
+    req.comentarioId = id;
+    next();
+});
+
+function validarContenido(req, res, next) {
+    const contenido = typeof req.body?.contenido === 'string' ? req.body.contenido.trim() : '';
+    if (!contenido || Array.from(contenido).length > 2000) {
+        return res.status(400).json({ mensaje: 'Escribe un comentario de 1 a 2000 caracteres.' });
+    }
+    req.contenido = contenido;
+    next();
+}
+
+const comentarioEditable = `WHERE c.id_comentario = ? AND t.id_tarea = ?
+    AND c.id_usuario = ? AND ${acceso}`;
+const unirComentario = 'JOIN comentarios c ON c.id_tarea = t.id_tarea';
+const noEncontrado = { mensaje: 'Comentario no encontrado o sin permiso para modificarlo.' };
+
+router.patch('/:id/comentarios/:comentario', validarIdTarea, validarContenido, atender(async (req, res, usuario) => {
+    const [resultado] = await pool.execute(
+        `UPDATE tareas t JOIN proyectos p ON p.id_proyecto = t.id_proyecto
+         ${unirComentario} SET c.contenido = ? ${comentarioEditable}`,
+        [req.contenido, req.comentarioId, req.idTarea, usuario, usuario, usuario]
+    );
+    if (!resultado.affectedRows) return res.status(404).json(noEncontrado);
+    res.status(204).end();
+}));
+
+router.delete('/:id/comentarios/:comentario', validarIdTarea, atender(async (req, res, usuario) => {
+    const [resultado] = await pool.execute(
+        `DELETE c ${tareasVisibles} ${unirComentario} ${comentarioEditable}`,
+        [req.comentarioId, req.idTarea, usuario, usuario, usuario]
+    );
+    if (!resultado.affectedRows) return res.status(404).json(noEncontrado);
+    res.status(204).end();
+}));
 
 module.exports = router;

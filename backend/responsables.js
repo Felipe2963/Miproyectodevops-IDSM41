@@ -1,5 +1,10 @@
 const express = require('express');
 const pool = require('../database/connection');
+const {
+    TIPOS_NOTIFICACION,
+    notificarUsuarios,
+    contenidoAsignacion
+} = require('./notificationService');
 const router = express.Router();
 
 router.use((req, res, next) => {
@@ -40,7 +45,7 @@ router.use('/tareas/:id', async (req, res, next) => {
     }
     try {
         const [tareas] = await pool.execute(
-            `SELECT t.id_tarea FROM tareas t
+            `SELECT t.id_tarea, t.titulo FROM tareas t
              JOIN proyectos p ON p.id_proyecto = t.id_proyecto
              WHERE t.id_tarea = ? AND p.id_usuario = ?`,
             [Number(req.params.id), req.session.usuario.id_usuario]
@@ -49,6 +54,7 @@ router.use('/tareas/:id', async (req, res, next) => {
             return res.status(404).json({ mensaje: 'Tarea no encontrada.' });
         }
         req.tareaId = Number(req.params.id);
+        req.tareaTitulo = tareas[0].titulo;
         next();
     } catch (error) { next(error); }
 });
@@ -93,6 +99,12 @@ router.post('/tareas/:id', validarUsuario, async (req, res, next) => {
             'INSERT INTO responsables (id_tarea, id_usuario) VALUES (?, ?)',
             [req.tareaId, req.body.id_usuario]
         );
+        await notificarUsuarios({
+            idUsuarios: [req.body.id_usuario],
+            idTarea: req.tareaId,
+            tipo: TIPOS_NOTIFICACION.ASIGNACION,
+            contenido: contenidoAsignacion(req.tareaTitulo)
+        });
         res.status(201).json({
             mensaje: 'Responsable asignado correctamente.',
             id_asignacion: resultado.insertId
@@ -104,7 +116,7 @@ router.put('/tareas/:id/:asignacion', validarAsignacion, validarUsuario, async (
     try {
         // La asignación debe pertenecer a la tarea autorizada.
         const [asignaciones] = await pool.execute(
-            'SELECT id_asignacion FROM responsables WHERE id_asignacion = ? AND id_tarea = ?',
+            'SELECT id_asignacion, id_usuario FROM responsables WHERE id_asignacion = ? AND id_tarea = ?',
             [Number(req.params.asignacion), req.tareaId]
         );
         if (!asignaciones.length) {
@@ -115,6 +127,14 @@ router.put('/tareas/:id/:asignacion', validarAsignacion, validarUsuario, async (
              WHERE id_asignacion = ? AND id_tarea = ?`,
             [req.body.id_usuario, Number(req.params.asignacion), req.tareaId]
         );
+        if (asignaciones[0].id_usuario !== req.body.id_usuario) {
+            await notificarUsuarios({
+                idUsuarios: [req.body.id_usuario],
+                idTarea: req.tareaId,
+                tipo: TIPOS_NOTIFICACION.ASIGNACION,
+                contenido: contenidoAsignacion(req.tareaTitulo)
+            });
+        }
         res.json({ mensaje: 'Responsable actualizado correctamente.' });
     } catch (error) { next(error); }
 });
@@ -133,6 +153,11 @@ router.delete('/tareas/:id/:asignacion', validarAsignacion, async (req, res, nex
 });
 
 router.use((error, req, res, next) => {
+    if (error.code === 'ER_NO_SUCH_TABLE') {
+        return res.status(503).json({
+            mensaje: 'Faltan las tablas de notificaciones. Ejecuta database/migration_notificaciones.sql en MySQL.'
+        });
+    }
     if (error.code === 'ER_DUP_ENTRY') {
         return res.status(409).json({ mensaje: 'El usuario ya es responsable de esta tarea.' });
     }

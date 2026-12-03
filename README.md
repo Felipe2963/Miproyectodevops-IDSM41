@@ -18,6 +18,7 @@ Desarrollar una aplicación web que permita gestionar proyectos y tareas mientra
 - Gestión de tareas.
 - Asignación de responsables.
 - Cambio de estado de tareas.
+- Notificaciones por asignaciones, cambios de estado y menciones en comentarios.
 - Dashboard de seguimiento.
 - Registro de actividades.
 - API REST.

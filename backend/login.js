@@ -94,4 +94,22 @@ router.get('/sesion', (req, res) => {
     return res.json({ usuario: req.session.usuario });
 });
 
+router.post('/logout', async (req, res) => {
+    try {
+        await new Promise((resolve, reject) => {
+            req.session.destroy(error => {
+                if (error) return reject(error);
+                resolve();
+            });
+        });
+
+        res.clearCookie('devops.sid');
+        return res.sendStatus(204);
+    } catch {
+        return res.status(500).json({
+            mensaje: 'No se pudo cerrar sesión. Intenta nuevamente.'
+        });
+    }
+});
+
 module.exports = router;

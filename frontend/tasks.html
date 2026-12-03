@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tareas | MyProyectoDevOps</title>
+    <link rel="stylesheet" href="/assets/projects.css">
+    <link rel="stylesheet" href="/assets/tasks.css">
+    <script src="/assets/tasks.js" defer></script>
+    <script src="/assets/sections.js" defer></script>
+    <script src="/assets/header.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-brand">
+            <h1>MyProyectoDevOps</h1>
+            <p>Administración de tareas</p>
+        </div>
+        <div class="header-actions">
+            <nav aria-label="Navegación principal">
+                <a href="/dashboard" class="link-login">Dashboard</a>
+                <a href="/projects" class="link-login">Proyectos</a>
+                <a href="/tareas" class="link-login" aria-current="page">Tareas</a>
+                <a href="/estados" class="link-login">Estados de tareas</a>
+                <a href="/responsables" class="link-login">Responsables</a>
+            </nav>
+            <div class="header-session">
+                <a class="header-notifications" id="header-notifications-link"
+                   href="/notificaciones" aria-label="Notificaciones: cargando">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                    <span class="notification-badge" id="header-notification-count">…</span>
+                </a>
+                <span>Hola, <strong id="header-user-name">...</strong></span>
+                <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
+                <span id="header-message" role="status" aria-live="polite"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container workspace">
+        <section class="page-intro">
+            <div>
+                <p class="page-eyebrow">SEGUIMIENTO DEL TRABAJO</p>
+                <h2>Tareas</h2>
+                <p>Consulta tus asignaciones y administra las tareas de tus proyectos.</p>
+            </div>
+            <button type="button" class="primary-link" data-show-section="task-editor-panel">+ Nueva tarea</button>
+        </section>
+
+        <nav class="page-shortcuts" aria-label="Secciones">
+            <button type="button" aria-controls="assigned-tasks-panel" aria-pressed="true">Mis tareas asignadas</button>
+            <button type="button" aria-controls="task-editor-panel" aria-pressed="false">Administrar tareas</button>
+        </nav>
+
+        <section class="panel" id="assigned-tasks-panel">
+            <div class="section-heading">
+                <div>
+                    <h2>Mis tareas asignadas</h2>
+                    <p>Tareas que otros usuarios te asignaron.</p>
+                </div>
+                <button type="button" class="secondary" id="refresh-assigned-tasks">
+                    Actualizar
+                </button>
+            </div>
+            <p id="assigned-tasks-message" role="status" aria-live="polite"></p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tarea</th>
+                            <th>Proyecto</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Vencimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assigned-tasks-table">
+                        <tr><td colspan="5">Cargando tus tareas asignadas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="task-editor-panel" hidden>
+            <div class="section-heading">
+                <div>
+                    <h2>Administrar tareas</h2>
+                    <p>Selecciona un proyecto para consultar o crear tareas.</p>
+                </div>
+            </div>
+
+            <form id="task-form" class="task-form">
+                <label for="task-project">Proyecto</label>
+                <select id="task-project" required disabled>
+                    <option value="">Cargando proyectos...</option>
+                </select>
+
+                <label for="task-title">Título</label>
+                <input id="task-title" maxlength="150" required>
+
+                <label for="task-description">Descripción</label>
+                <textarea id="task-description" rows="2"></textarea>
+
+                <div class="task-fields">
+                    <div>
+                        <label for="task-status">Estado</label>
+                        <select id="task-status">
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en_proceso">En proceso</option>
+                            <option value="completada">Completada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="task-priority">Prioridad</label>
+                        <select id="task-priority">
+                            <option value="baja">Baja</option>
+                            <option value="media" selected>Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="task-start">Fecha de inicio</label>
+                        <input type="date" id="task-start">
+                    </div>
+                    <div>
+                        <label for="task-due">Fecha de vencimiento</label>
+                        <input type="date" id="task-due">
+                    </div>
+                </div>
+
+                <button type="submit" id="create-task" disabled>Crear tarea</button>
+                <p id="task-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tarea</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Vencimiento</th>
+                            <th>Asignada a</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks-table">
+                        <tr><td colspan="6">Selecciona un proyecto.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <dialog id="comments-panel" aria-labelledby="comments-title">
+            <div class="task-dialog-heading">
+                <h2 id="comments-title">Comentarios de <span id="selected-task-name"></span></h2>
+                <button type="button" class="secondary" id="close-comments">Cerrar</button>
+            </div>
+            <p>Para mencionar a alguien, escribe su correo registrado precedido por @, por ejemplo <code>@ana@ejemplo.com</code>.</p>
+            <form id="comment-form">
+                <label for="comment-content">Nuevo comentario</label>
+                <textarea id="comment-content" maxlength="2000" rows="3" required></textarea>
+                <button type="submit" id="send-comment">Publicar comentario</button>
+            </form>
+            <p id="comment-message" role="status" aria-live="polite"></p>
+            <ul id="comments-list" class="comments-list"></ul>
+        </dialog>
+        <dialog id="assignment-dialog" aria-labelledby="assignment-title">
+            <div class="task-dialog-heading">
+                <h2 id="assignment-title">Asignar responsable</h2>
+                <button type="button" class="secondary" id="close-assignment">Cerrar</button>
+            </div>
+            <p id="assignment-task"></p>
+            <form id="assignment-form">
+                <label for="assignment-user">Usuario</label>
+                <select id="assignment-user" required disabled></select>
+                <button type="submit" id="save-assignment" disabled>Asignar</button>
+            </form>
+            <p id="assignment-message" role="status"></p>
+        </dialog>
+    </main>
+</body>
+</html>

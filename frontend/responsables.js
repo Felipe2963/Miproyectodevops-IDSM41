@@ -76,7 +76,8 @@ async function cargarAsignaciones() {
                 guardar.textContent = 'Guardar cambio';
                 cancelar.hidden = false;
                 actualizarControles();
-                usuario.focus();
+                document.querySelector('.page-shortcuts [aria-controls="responsables-editor"]').click();
+                usuario.focus({ preventScroll: true });
             });
             const eliminar = document.createElement('button');
             eliminar.textContent = 'Quitar';
@@ -106,6 +107,7 @@ async function mutar(ruta, opciones) {
         limpiarEdicion();
         informar(resultado.mensaje);
         await cargarAsignaciones();
+        window.dispatchEvent(new Event('notifications:refresh'));
     } catch (error) { informar(error.message, true); }
     finally {
         ocupado = false;

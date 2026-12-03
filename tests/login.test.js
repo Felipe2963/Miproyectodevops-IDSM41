@@ -55,6 +55,27 @@ describe('Inicio de sesión — Issue #3', () => {
         expect(sesion.body.usuario.id_usuario).toBe(1);
     });
 
+    test('Cerrar sesión invalida la sesión actual', async () => {
+        pool.execute.mockResolvedValue([[usuario]]);
+        const agente = request.agent(app);
+
+        await agente
+            .post('/api/auth/login')
+            .send({
+                correo: usuario.correo,
+                password: 'Prueba123!'
+            })
+            .expect(200);
+
+        const respuesta = await agente.post('/api/auth/logout').expect(204);
+
+        expect(respuesta.headers['set-cookie']).toEqual(
+            expect.arrayContaining([expect.stringContaining('devops.sid=;')])
+        );
+        await agente.get('/api/auth/sesion').expect(401);
+        await agente.get('/dashboard').expect(302).expect('Location', '/login/');
+    });
+
     test('Usuario incorrecto muestra error y no inicia sesión', async () => {
         pool.execute.mockResolvedValue([[]]);
         const agente = request.agent(app);

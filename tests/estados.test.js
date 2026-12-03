@@ -24,15 +24,26 @@ async function iniciarSesion() {
 test('Cambiar de Pendiente a En proceso y de En proceso a Finalizada', async () => {
     const agent = await iniciarSesion();
     const tarea = { id_tarea: 25, estado: 'pendiente', titulo: 'Entregar proyecto', descripcion: 'Conservar' };
+    let estadoSolicitado;
     pool.execute.mockImplementation(async (sql, parametros) => {
         if (sql.includes('UPDATE tareas')) {
-            expect(parametros).toEqual([estado, 25, 7]);
+            expect(parametros).toEqual([estadoSolicitado, 25, 7]);
             tarea.estado = parametros[0];
             return [{ affectedRows: 1 }];
+        }
+        if (sql.includes('SELECT id_usuario') && sql.includes('responsables')) {
+            return [[{ id_usuario: 8 }]];
+        }
+        if (sql.includes('INSERT INTO notificaciones')) {
+            return [{ affectedRows: 1 }];
+        }
+        if (sql.includes('INSERT INTO registros_actividad')) {
+            return [{ insertId: 90 }];
         }
         return [[{ ...tarea }]];
     });
     for (const estado of ['en_proceso', 'completada']) {
+        estadoSolicitado = estado;
         const respuesta = await agent.patch('/api/tareas/25/estado').send({ estado }).expect(200);
         expect(respuesta.body).toMatchObject({ id_tarea: 25, estado });
         const consulta = await agent.get('/api/tareas/25').expect(200);

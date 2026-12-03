@@ -19,7 +19,9 @@ beforeEach(async () => {
         .send({ correo: 'prueba@correo.com', password: 'Prueba123!' }).expect(200);
     pool.execute.mockClear();
 });
-const autorizar = () => pool.execute.mockResolvedValueOnce([[{ id_tarea: 10 }]]);
+const autorizar = () => pool.execute.mockResolvedValueOnce([[
+    { id_tarea: 10, titulo: 'Tarea de prueba' }
+]]);
 const usuarioExiste = () => pool.execute.mockResolvedValueOnce([[{ id_usuario: 8 }]]);
 
 describe('Asignación de responsables (issue 6)', () => {
@@ -47,18 +49,28 @@ describe('Asignación de responsables (issue 6)', () => {
     test('Asigna responsable', async () => {
         autorizar(); usuarioExiste();
         pool.execute.mockResolvedValueOnce([{ insertId: 2 }]);
+        pool.execute.mockResolvedValueOnce([{ affectedRows: 1 }]);
         const res = await agent.post(base + '/tareas/10').send({ id_usuario: 8 }).expect(201);
         expect(res.body.id_asignacion).toBe(2);
-        expect(pool.execute).toHaveBeenLastCalledWith(
+        expect(pool.execute).toHaveBeenCalledWith(
             'INSERT INTO responsables (id_tarea, id_usuario) VALUES (?, ?)', [10, 8]);
+        expect(pool.execute).toHaveBeenLastCalledWith(
+            expect.stringContaining('INSERT INTO notificaciones'),
+            [8, 10, 'asignacion', 'Tienes una tarea asignada: "Tarea de prueba".']
+        );
     });
 
     test('Cambia el responsable de una asignación de la tarea autorizada', async () => {
         autorizar(); usuarioExiste();
-        pool.execute.mockResolvedValueOnce([[{ id_asignacion: 2 }]])
+        pool.execute.mockResolvedValueOnce([[{ id_asignacion: 2, id_usuario: 9 }]])
+            .mockResolvedValueOnce([{ affectedRows: 1 }])
             .mockResolvedValueOnce([{ affectedRows: 1 }]);
         await agent.put(base + '/tareas/10/2').send({ id_usuario: 8 }).expect(200);
-        expect(pool.execute).toHaveBeenLastCalledWith(expect.stringContaining('UPDATE responsables'), [8, 2, 10]);
+        expect(pool.execute).toHaveBeenCalledWith(expect.stringContaining('UPDATE responsables'), [8, 2, 10]);
+        expect(pool.execute).toHaveBeenLastCalledWith(
+            expect.stringContaining('INSERT INTO notificaciones'),
+            [8, 10, 'asignacion', 'Tienes una tarea asignada: "Tarea de prueba".']
+        );
     });
 
     test('Muestra responsables asignados', async () => {
@@ -135,6 +147,18 @@ describe('Asignación de responsables (issue 6)', () => {
         autorizar(); usuarioExiste();
         pool.execute.mockRejectedValueOnce({ code: 'ER_NO_REFERENCED_ROW_2' });
         await agent.post(base + '/tareas/10').send({ id_usuario: 8 }).expect(409);
+    });
+
+    test('Informa si faltan las tablas requeridas para notificar la asignación', async () => {
+        autorizar(); usuarioExiste();
+        pool.execute.mockResolvedValueOnce([{ insertId: 3 }]);
+        pool.execute.mockRejectedValueOnce({ code: 'ER_NO_SUCH_TABLE' });
+        const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const respuesta = await agent.post(base + '/tareas/10')
+                .send({ id_usuario: 8 }).expect(503);
+            expect(respuesta.body.mensaje).toContain('migration_notificaciones.sql');
+        } finally { log.mockRestore(); }
     });
 
     test('Controla fallos de base de datos sin exponer detalles', async () => {

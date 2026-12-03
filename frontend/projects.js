@@ -4,7 +4,6 @@ const table = document.getElementById('projects-table');
 const mensaje = document.getElementById('mensaje');
 const projectId = document.getElementById('project-id');
 const dialog = document.getElementById('details-dialog');
-
 const formTitle = document.getElementById('form-title');
 const saveButton = document.getElementById('save-button');
 
@@ -63,7 +62,10 @@ async function api(url, options = {}) {
 
     if (!respuesta.ok) {
         throw new Error(
-            datos.mensaje || 'Ocurrió un error en la operación.'
+            datos.mensaje ||
+            (respuesta.status === 404
+                ? 'La ruta no existe en el backend que está respondiendo. Puede estar ejecutándose otra copia o una versión anterior del servidor.'
+                : `El servidor respondió con HTTP ${respuesta.status}.`)
         );
     }
 
@@ -126,6 +128,15 @@ function renderizarProyectos() {
             crearBoton(
                 'Consultar',
                 'details',
+                proyecto.id_proyecto,
+                'secondary'
+            )
+        );
+
+        acciones.appendChild(
+            crearBoton(
+                'Tareas',
+                'tasks',
                 proyecto.id_proyecto,
                 'secondary'
             )
@@ -262,6 +273,10 @@ table.addEventListener('click', async event => {
             dialog.showModal();
         }
 
+        else if (accion === 'tasks') {
+            window.location.assign(`/tareas?proyecto=${encodeURIComponent(id)}`);
+        }
+
         // EDITAR PROYECTO
         else if (accion === 'edit') {
 
@@ -292,12 +307,8 @@ table.addEventListener('click', async event => {
                 `Editando proyecto: ${proyecto.nombre}`
             );
 
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-
-            document.getElementById('nombre').focus();
+            document.querySelector('.page-shortcuts [aria-controls="create-project"]').click();
+            document.getElementById('nombre').focus({ preventScroll: true });
         }
 
         // ELIMINAR PROYECTO

@@ -55,6 +55,28 @@ const datosTarea = {
 
 describe('CRUD de tareas', () => {
 
+    test('Lista los nombres de responsables en las tareas de proyectos propios', async () => {
+        const agent = await iniciarSesion();
+        pool.execute
+            .mockResolvedValueOnce([[{ id_tarea: 25 }, { id_tarea: 26 }, { id_tarea: 27 }]])
+            .mockResolvedValueOnce([[
+                { id_tarea: 25, nombre: 'Ana' },
+                { id_tarea: 27, nombre: 'Sof?a' },
+                { id_tarea: 25, nombre: 'Luis' }
+            ]]);
+
+        await agent.get('/api/tareas').expect(200, [
+            { id_tarea: 25, responsables: ['Ana', 'Luis'] },
+            { id_tarea: 26, responsables: [] },
+            { id_tarea: 27, responsables: ['Sof?a'] }
+        ]);
+
+        const [consulta, parametros] = pool.execute.mock.lastCall;
+        expect(consulta).toContain('ON t.id_tarea = r.id_tarea');
+        expect(consulta).toContain('WHERE p.id_usuario = ?');
+        expect(parametros).toEqual([7]);
+    });
+
     test('Crear tarea', async () => {
         const agent = await iniciarSesion();
 
@@ -81,6 +103,8 @@ describe('CRUD de tareas', () => {
         pool.execute
             .mockResolvedValueOnce([[{ estado: 'pendiente', titulo: 'Tarea de prueba' }]])
             .mockResolvedValueOnce([{ affectedRows: 1 }])
+            .mockResolvedValueOnce([[{ id_usuario: 8 }]])
+            .mockResolvedValueOnce([{ affectedRows: 1 }])
             .mockResolvedValueOnce([{ insertId: 90 }]);
 
         const respuesta = await agent
@@ -97,6 +121,13 @@ describe('CRUD de tareas', () => {
                 expect.any(String), 'pendiente', 'en_proceso'
             ])
         );
+        expect(pool.execute).toHaveBeenCalledWith(
+            expect.stringContaining('INSERT INTO notificaciones'),
+            [
+                8, 25, 'cambio_estado',
+                'La tarea "Tarea de prueba" cambió de estado de pendiente a en_proceso.'
+            ]
+        );
     });
 
     test('Cambiar descripción de una tarea', async () => {
@@ -104,7 +135,7 @@ describe('CRUD de tareas', () => {
 
         pool.execute
             .mockResolvedValueOnce([
-                [{ id_tarea: 25 }]
+                [{ id_tarea: 25, estado: 'pendiente', titulo: 'Tarea de prueba' }]
             ])
             .mockResolvedValueOnce([
                 [{ id_proyecto: 15 }]
@@ -123,6 +154,30 @@ describe('CRUD de tareas', () => {
 
         expect(respuesta.body.mensaje)
             .toBe('Tarea actualizada correctamente.');
+    });
+
+    test('Notificar responsables cuando se cambia el estado al editar la tarea', async () => {
+        const agent = await iniciarSesion();
+        pool.execute
+            .mockResolvedValueOnce([[
+                { id_tarea: 25, estado: 'pendiente', titulo: 'Tarea de prueba' }
+            ]])
+            .mockResolvedValueOnce([[{ id_proyecto: 15 }]])
+            .mockResolvedValueOnce([{ affectedRows: 1 }])
+            .mockResolvedValueOnce([[{ id_usuario: 8 }]])
+            .mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+        await agent.put('/api/tareas/25')
+            .send({ ...datosTarea, estado: 'en_proceso' })
+            .expect(200);
+
+        expect(pool.execute).toHaveBeenCalledWith(
+            expect.stringContaining('INSERT INTO notificaciones'),
+            [
+                8, 25, 'cambio_estado',
+                'La tarea "Tarea de prueba" cambió de estado de pendiente a en_proceso.'
+            ]
+        );
     });
 
     test('Eliminar tarea', async () => {
@@ -153,7 +208,7 @@ describe('CRUD de tareas', () => {
                 id_proyecto: 15,
                 id_creador: 7
             }]
-        ]);
+        ]).mockResolvedValueOnce([[]]);
 
         const respuesta = await agent
             .get('/api/tareas')
@@ -162,6 +217,27 @@ describe('CRUD de tareas', () => {
         expect(respuesta.body).toHaveLength(1);
         expect(respuesta.body[0].titulo)
             .toBe('Tarea de prueba');
+    });
+
+    test('Listar tareas asignadas al usuario autenticado', async () => {
+        const agent = await iniciarSesion();
+        const tareas = [{
+            id_tarea: 25,
+            titulo: 'Tarea asignada',
+            estado: 'pendiente',
+            prioridad: 'media',
+            id_proyecto: 15,
+            nombre_proyecto: 'Proyecto compartido'
+        }];
+        pool.execute.mockResolvedValueOnce([tareas]);
+
+        const respuesta = await agent.get('/api/tareas/asignadas').expect(200);
+
+        expect(respuesta.body).toEqual(tareas);
+        expect(pool.execute).toHaveBeenCalledWith(
+            expect.stringContaining('WHERE r.id_usuario = ?'),
+            [7]
+        );
     });
 
 });

@@ -8,24 +8,45 @@
     <link rel="stylesheet" href="/assets/projects.css">
     <link rel="stylesheet" href="/assets/dashboard/dashboard.css">
     <script src="/assets/dashboard/dashboard.js" defer></script>
+    <script src="/assets/sections.js" defer></script>
+    <script src="/assets/header.js" defer></script>
 </head>
 <body>
     <header class="header">
-        <div>
+        <div class="header-brand">
             <h1>MyProyectoDevOps</h1>
             <p>Administración de proyectos</p>
         </div>
-
-        <nav aria-label="Navegación principal">
-            <a href="/dashboard" class="link-login" aria-current="page">Dashboard</a> |
-            <a href="/estados" class="link-login">Estados de tareas</a> |
-            <a href="/responsables" class="link-login">Responsables</a> |
-            <a href="/login/" class="link-login">Inicio</a>
-        </nav>
+        <div class="header-actions">
+            <nav aria-label="Navegación principal">
+                <a href="/dashboard" class="link-login" aria-current="page">Dashboard</a>
+                <a href="/projects" class="link-login">Proyectos</a>
+                <a href="/tareas" class="link-login">Tareas</a>
+                <a href="/estados" class="link-login">Estados de tareas</a>
+                <a href="/responsables" class="link-login">Responsables</a>
+            </nav>
+            <div class="header-session">
+                <a class="header-notifications" id="header-notifications-link"
+                   href="/notificaciones" aria-label="Notificaciones: cargando">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                    <span class="notification-badge" id="header-notification-count">…</span>
+                </a>
+                <span>Hola, <strong id="header-user-name">...</strong></span>
+                <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
+                <span id="header-message" role="status" aria-live="polite"></span>
+            </div>
+        </div>
     </header>
 
-    <main class="dashboard">
-        <h2 class="dashboard-titulo">Dashboard de seguimiento</h2>
+    <main class="container workspace dashboard">
+        <section class="page-intro">
+            <h2>Dashboard de seguimiento</h2>
+        </section>
 
         <p id="mensaje" role="status">Cargando proyectos y tareas…</p>
 
@@ -49,7 +70,12 @@
                 </div>
             </dl>
 
-            <div class="resumen-proyectos">
+            <nav class="page-shortcuts" aria-label="Secciones">
+                <button type="button" aria-controls="dashboard-projects" aria-pressed="true">Proyectos</button>
+                <button type="button" aria-controls="dashboard-tasks" aria-pressed="false">Tareas por estado</button>
+            </nav>
+
+            <div class="resumen-proyectos" id="dashboard-projects">
                 <section class="panel-dashboard panel-grafica">
                     <h3>Tareas por proyecto</h3>
                     <ul id="grafica-proyectos" class="grafica"></ul>
@@ -67,7 +93,7 @@
                 </section>
             </div>
 
-            <div class="tablero" aria-label="Tareas agrupadas por estado">
+            <div class="tablero" id="dashboard-tasks" hidden aria-label="Tareas agrupadas por estado">
                 <section class="columna">
                     <h3 class="cabecera-pendiente">Pendientes</h3>
                     <ul id="tareas-pendientes" class="lista-tareas"></ul>

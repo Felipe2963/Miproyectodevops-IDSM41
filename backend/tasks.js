@@ -447,6 +447,86 @@ router.put('/:id', validarId, async (req, res) => {
 });
 
 
+// Actualizar prioridad y fechas de planificación.
+router.patch('/:id/planificacion', validarId, async (req, res) => {
+    const { prioridad, fecha_inicio, fecha_vencimiento } = req.body || {};
+
+    if (
+        !Object.prototype.hasOwnProperty.call(req.body || {}, 'prioridad') ||
+        !Object.prototype.hasOwnProperty.call(req.body || {}, 'fecha_inicio') ||
+        !Object.prototype.hasOwnProperty.call(req.body || {}, 'fecha_vencimiento')
+    ) {
+        return res.status(400).json({
+            mensaje: 'Debes proporcionar la prioridad, fecha de inicio y fecha de vencimiento.'
+        });
+    }
+
+    const inicio = fecha_inicio || null;
+    const vencimiento = fecha_vencimiento || null;
+
+    if (!PRIORIDADES_TAREA.includes(prioridad)) {
+        return res.status(400).json({
+            mensaje: 'La prioridad de la tarea no es válida.'
+        });
+    }
+
+    if (!fechaValida(inicio) || !fechaValida(vencimiento)) {
+        return res.status(400).json({
+            mensaje: 'Las fechas deben tener formato YYYY-MM-DD.'
+        });
+    }
+
+    if (inicio && vencimiento && vencimiento < inicio) {
+        return res.status(400).json({
+            mensaje: 'La fecha de vencimiento no puede ser anterior a la fecha de inicio.'
+        });
+    }
+
+    try {
+        const idUsuario = req.session.usuario.id_usuario;
+
+        const [tareas] = await pool.execute(
+            `SELECT t.id_tarea
+             FROM tareas t
+             INNER JOIN proyectos p
+                ON t.id_proyecto = p.id_proyecto
+             WHERE t.id_tarea = ? AND p.id_usuario = ?`,
+            [req.taskId, idUsuario]
+        );
+
+        if (tareas.length === 0) {
+            return res.status(404).json({
+                mensaje: 'Tarea no encontrada.'
+            });
+        }
+
+        await pool.execute(
+            `UPDATE tareas t
+             INNER JOIN proyectos p
+                ON t.id_proyecto = p.id_proyecto
+             SET t.prioridad = ?,
+                 t.fecha_inicio = ?,
+                 t.fecha_vencimiento = ?
+             WHERE t.id_tarea = ? AND p.id_usuario = ?`,
+            [prioridad, inicio, vencimiento, req.taskId, idUsuario]
+        );
+
+        res.json({
+            mensaje: 'Planificación actualizada correctamente.',
+            id_tarea: req.taskId,
+            prioridad,
+            fecha_inicio: inicio,
+            fecha_vencimiento: vencimiento
+        });
+    } catch (error) {
+        console.error('Error al actualizar planificación:', error);
+
+        res.status(500).json({
+            mensaje: 'No se pudo actualizar la planificación de la tarea.'
+        });
+    }
+});
+
 // Cambiar únicamente el estado, conservando los demás datos de la tarea.
 router.patch('/:id/estado', validarId, async (req, res) => {
     const estado = req.body?.estado;

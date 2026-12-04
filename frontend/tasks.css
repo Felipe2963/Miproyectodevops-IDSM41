@@ -100,3 +100,57 @@
 #assignment-message:empty {
     display: none;
 }
+
+#planning-dialog {
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    border: 1px solid #dfe7f2;
+    border-radius: 12px;
+    color: #172b55;
+}
+
+#planning-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#planning-form button {
+    justify-self: start;
+}
+
+#planning-message:empty {
+    display: none;
+}
+
+#planning-dialog::backdrop {
+    background: rgb(15 23 42 / 55%);
+}
+
+/* Identificación visual de vencimientos */
+.task-overdue {
+    background-color: #fff0f0;
+}
+
+.task-overdue td {
+    color: #991b1b;
+}
+
+.task-overdue td:nth-child(6) {
+    font-weight: 700;
+}
+
+.task-due-soon {
+    background-color: #fff8e6;
+}
+
+.task-due-soon td:nth-child(6) {
+    color: #92400e;
+    font-weight: 700;
+}
+
+/* Prioridad alta */
+.task-priority-high td:nth-child(4) {
+    color: #b91c1c;
+    font-weight: 700;
+}

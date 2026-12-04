@@ -167,6 +167,36 @@
                     <label for="task-filter-created">Fecha de creación</label>
                     <input id="task-filter-created" type="date">
                 </div>
+                <div>
+                    <label for="task-filter-priority">Prioridad</label>
+                    <select id="task-filter-priority">
+                        <option value="">Todas las prioridades</option>
+                        <option value="alta">Alta</option>
+                        <option value="media">Media</option>
+                        <option value="baja">Baja</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="task-filter-due">Vencimiento</label>
+                    <select id="task-filter-due">
+                        <option value="">Todos los vencimientos</option>
+                        <option value="vencida">Vencidas</option>
+                        <option value="proxima">Próximas a vencer</option>
+                        <option value="al_dia">Al día</option>
+                        <option value="sin_fecha">Sin fecha</option>
+                        <option value="completada">Completadas</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="task-sort">Ordenar por</label>
+                    <select id="task-sort">
+                        <option value="">Orden original</option>
+                        <option value="fecha_asc">Vencimiento: más próximas primero</option>
+                        <option value="fecha_desc">Vencimiento: más lejanas primero</option>
+                        <option value="prioridad_desc">Prioridad: alta a baja</option>
+                        <option value="prioridad_asc">Prioridad: baja a alta</option>
+                    </select>
+                </div>
                 <button type="button" class="secondary" id="clear-task-filters">
                     Limpiar filtros
                 </button>
@@ -220,6 +250,37 @@
                 <button type="submit" id="save-assignment" disabled>Asignar</button>
             </form>
             <p id="assignment-message" role="status"></p>
+        </dialog>
+        <dialog id="planning-dialog" aria-labelledby="planning-title">
+            <div class="task-dialog-heading">
+                <h2 id="planning-title">Editar planificación</h2>
+                <button type="button" class="secondary" id="close-planning">
+                    Cerrar
+                </button>
+            </div>
+
+            <p id="planning-task"></p>
+
+            <form id="planning-form">
+                <label for="planning-priority">Prioridad</label>
+                <select id="planning-priority" required>
+                    <option value="alta">Alta</option>
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                </select>
+
+                <label for="planning-start">Fecha de inicio</label>
+                <input type="date" id="planning-start">
+
+                <label for="planning-due">Fecha de vencimiento</label>
+                <input type="date" id="planning-due">
+
+                <button type="submit" id="save-planning">
+                    Guardar cambios
+                </button>
+            </form>
+
+            <p id="planning-message" role="status" aria-live="polite"></p>
         </dialog>
     </main>
 </body>

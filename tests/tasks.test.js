@@ -1,4 +1,3 @@
-
 jest.mock('../database/connection', () => ({
     execute: jest.fn()
 }));
@@ -57,6 +56,8 @@ describe('CRUD de tareas', () => {
 
     test('Lista los nombres de responsables en las tareas de proyectos propios', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
         pool.execute
             .mockResolvedValueOnce([[{ id_tarea: 25 }, { id_tarea: 26 }, { id_tarea: 27 }]])
             .mockResolvedValueOnce([[
@@ -77,8 +78,113 @@ describe('CRUD de tareas', () => {
         expect(parametros).toEqual([7]);
     });
 
+    test('Actualizar prioridad y fechas de planificación', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
+        pool.execute
+            .mockResolvedValueOnce([[{ id_tarea: 25 }]])
+            .mockResolvedValueOnce([{ affectedRows: 1 }]);
+
+        const respuesta = await agent
+            .patch('/api/tareas/25/planificacion')
+            .send({
+                prioridad: 'alta',
+                fecha_inicio: '2026-12-05',
+                fecha_vencimiento: '2026-12-20'
+            })
+            .expect(200);
+
+        expect(respuesta.body).toEqual({
+            mensaje: 'Planificación actualizada correctamente.',
+            id_tarea: 25,
+            prioridad: 'alta',
+            fecha_inicio: '2026-12-05',
+            fecha_vencimiento: '2026-12-20'
+        });
+
+        expect(pool.execute).toHaveBeenLastCalledWith(
+            expect.stringContaining('SET t.prioridad = ?'),
+            ['alta', '2026-12-05', '2026-12-20', 25, 7]
+        );
+    });
+
+    test('Rechazar una prioridad no válida al actualizar planificación', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
+        const respuesta = await agent
+            .patch('/api/tareas/25/planificacion')
+            .send({
+                prioridad: 'urgente',
+                fecha_inicio: '2026-12-05',
+                fecha_vencimiento: '2026-12-20'
+            })
+            .expect(400);
+
+        expect(respuesta.body.mensaje)
+            .toBe('La prioridad de la tarea no es válida.');
+        expect(pool.execute).not.toHaveBeenCalled();
+    });
+
+    test('Rechazar fechas inválidas al actualizar planificación', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
+        const respuesta = await agent
+            .patch('/api/tareas/25/planificacion')
+            .send({
+                prioridad: 'alta',
+                fecha_inicio: '2026-02-30',
+                fecha_vencimiento: '2026-03-20'
+            })
+            .expect(400);
+
+        expect(respuesta.body.mensaje)
+            .toBe('Las fechas deben tener formato YYYY-MM-DD.');
+        expect(pool.execute).not.toHaveBeenCalled();
+    });
+
+    test('Rechazar vencimiento anterior a la fecha de inicio', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
+        const respuesta = await agent
+            .patch('/api/tareas/25/planificacion')
+            .send({
+                prioridad: 'media',
+                fecha_inicio: '2026-12-20',
+                fecha_vencimiento: '2026-12-10'
+            })
+            .expect(400);
+
+        expect(respuesta.body.mensaje)
+            .toBe('La fecha de vencimiento no puede ser anterior a la fecha de inicio.');
+        expect(pool.execute).not.toHaveBeenCalled();
+    });
+
+    test('No actualizar planificación de una tarea que no pertenece al usuario', async () => {
+        const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
+        pool.execute.mockResolvedValueOnce([[]]);
+
+        const respuesta = await agent
+            .patch('/api/tareas/25/planificacion')
+            .send({
+                prioridad: 'alta',
+                fecha_inicio: '2026-12-05',
+                fecha_vencimiento: '2026-12-20'
+            })
+            .expect(404);
+
+        expect(respuesta.body.mensaje).toBe('Tarea no encontrada.');
+        expect(pool.execute).toHaveBeenCalledTimes(1);
+    });
+
     test('Crear tarea', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
 
         pool.execute
             .mockResolvedValueOnce([
@@ -96,9 +202,9 @@ describe('CRUD de tareas', () => {
         expect(respuesta.body.id_tarea).toBe(25);
     });
 
-
     test('Cambiar estado registra el estado anterior y el nuevo', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
 
         pool.execute
             .mockResolvedValueOnce([[{ estado: 'pendiente', titulo: 'Tarea de prueba' }]])
@@ -132,6 +238,7 @@ describe('CRUD de tareas', () => {
 
     test('Cambiar descripción de una tarea', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
 
         pool.execute
             .mockResolvedValueOnce([
@@ -158,6 +265,8 @@ describe('CRUD de tareas', () => {
 
     test('Notificar responsables cuando se cambia el estado al editar la tarea', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
         pool.execute
             .mockResolvedValueOnce([[
                 { id_tarea: 25, estado: 'pendiente', titulo: 'Tarea de prueba' }
@@ -182,6 +291,7 @@ describe('CRUD de tareas', () => {
 
     test('Eliminar tarea', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
 
         pool.execute.mockResolvedValueOnce([
             { affectedRows: 1 }
@@ -197,6 +307,7 @@ describe('CRUD de tareas', () => {
 
     test('Consultar tareas', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
 
         pool.execute.mockResolvedValueOnce([
             [{
@@ -221,6 +332,8 @@ describe('CRUD de tareas', () => {
 
     test('Listar tareas asignadas al usuario autenticado', async () => {
         const agent = await iniciarSesion();
+        pool.execute.mockClear();
+
         const tareas = [{
             id_tarea: 25,
             titulo: 'Tarea asignada',

@@ -7,6 +7,9 @@ const taskFilterDescription = document.getElementById('task-filter-description')
 const taskFilterStatus = document.getElementById('task-filter-status');
 const taskFilterResponsible = document.getElementById('task-filter-responsible');
 const taskFilterCreated = document.getElementById('task-filter-created');
+const taskFilterPriority = document.getElementById('task-filter-priority');
+const taskFilterDue = document.getElementById('task-filter-due');
+const taskSort = document.getElementById('task-sort');
 const clearTaskFilters = document.getElementById('clear-task-filters');
 const assignedTasksTable = document.getElementById('assigned-tasks-table');
 const assignedTasksMessage = document.getElementById('assigned-tasks-message');
@@ -24,9 +27,19 @@ const assignmentMessage = document.getElementById('assignment-message');
 const saveAssignmentButton = document.getElementById('save-assignment');
 const closeAssignmentButton = document.getElementById('close-assignment');
 
+const planningDialog = document.getElementById('planning-dialog');
+const planningForm = document.getElementById('planning-form');
+const planningPriority = document.getElementById('planning-priority');
+const planningStart = document.getElementById('planning-start');
+const planningDue = document.getElementById('planning-due');
+const planningMessage = document.getElementById('planning-message');
+const savePlanningButton = document.getElementById('save-planning');
+const closePlanningButton = document.getElementById('close-planning');
+
 let tareasProyecto = [];
 let tareaSeleccionada = null;
 let seleccionAsignacion = null;
+let tareaPlanificacionSeleccionada = null;
 
 async function api(url, options = {}) {
     const respuesta = await fetch(url, {
@@ -95,7 +108,10 @@ function renderizarTareas() {
         descripcion: taskFilterDescription.value,
         estado: taskFilterStatus.value,
         responsable: taskFilterResponsible.value,
-        fechaCreacion: taskFilterCreated.value
+        fechaCreacion: taskFilterCreated.value,
+        prioridad: taskFilterPriority.value,
+        vencimiento: taskFilterDue.value,
+        orden: taskSort.value
     });
 
     if (tareasFiltradas.length === 0) {
@@ -112,6 +128,19 @@ function renderizarTareas() {
 
     tareasFiltradas.forEach(tarea => {
         const fila = document.createElement('tr');
+
+        const vencimiento = clasificarVencimiento(tarea);
+
+        if (vencimiento === 'vencida') {
+            fila.classList.add('task-overdue');
+        } else if (vencimiento === 'proxima') {
+            fila.classList.add('task-due-soon');
+        }
+
+        if (tarea.prioridad === 'alta') {
+            fila.classList.add('task-priority-high');
+        }
+
         const responsables = [...(tarea.responsables ?? [])]
             .sort((a, b) => a.localeCompare(b, 'es'));
         const asignadaA = crearCelda(responsables.join(', ') || 'Sin asignar');
@@ -164,7 +193,15 @@ function renderizarTareas() {
         comentarios.className = 'task-dialog-button';
         comentarios.setAttribute('aria-haspopup', 'dialog');
 
-        controles.append(estado, actualizar, comentarios);
+        const editarPlanificacion = document.createElement('button');
+        editarPlanificacion.type = 'button';
+        editarPlanificacion.textContent = 'Editar planificación';
+        editarPlanificacion.dataset.action = 'edit-planning';
+        editarPlanificacion.dataset.id = tarea.id_tarea;
+        editarPlanificacion.className = 'task-dialog-button';
+        editarPlanificacion.setAttribute('aria-haspopup', 'dialog');
+
+        controles.append(estado, actualizar, comentarios, editarPlanificacion);
         acciones.append(controles);
         fila.appendChild(acciones);
         taskTable.appendChild(fila);
@@ -351,12 +388,18 @@ taskFilterDescription.addEventListener('input', renderizarTareas);
 taskFilterStatus.addEventListener('change', renderizarTareas);
 taskFilterResponsible.addEventListener('change', renderizarTareas);
 taskFilterCreated.addEventListener('change', renderizarTareas);
+taskFilterPriority.addEventListener('change', renderizarTareas);
+taskFilterDue.addEventListener('change', renderizarTareas);
+taskSort.addEventListener('change', renderizarTareas);
 clearTaskFilters.addEventListener('click', () => {
     taskFilterTitle.value = '';
     taskFilterDescription.value = '';
     taskFilterStatus.value = '';
     taskFilterResponsible.value = '';
     taskFilterCreated.value = '';
+    taskFilterPriority.value = '';
+    taskFilterDue.value = '';
+    taskSort.value = '';
     renderizarTareas();
 });
 document.getElementById('refresh-assigned-tasks')
@@ -426,6 +469,76 @@ async function abrirAsignacion(tarea) {
     }
 }
 
+function abrirPlanificacion(tarea) {
+    tareaPlanificacionSeleccionada = tarea;
+
+    document.getElementById('planning-task').textContent = tarea.titulo;
+
+    planningPriority.value = tarea.prioridad || 'media';
+    planningStart.value = tarea.fecha_inicio
+        ? String(tarea.fecha_inicio).slice(0, 10)
+        : '';
+    planningDue.value = tarea.fecha_vencimiento
+        ? String(tarea.fecha_vencimiento).slice(0, 10)
+        : '';
+
+    planningMessage.textContent = '';
+    planningMessage.className = '';
+
+    planningDialog.showModal();
+}
+
+closePlanningButton.addEventListener('click', () => {
+    planningDialog.close();
+});
+
+planningDialog.addEventListener('close', () => {
+    tareaPlanificacionSeleccionada = null;
+});
+
+planningForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const tarea = tareaPlanificacionSeleccionada;
+
+    if (!tarea || savePlanningButton.disabled) return;
+
+    const datos = {
+        prioridad: planningPriority.value,
+        fecha_inicio: planningStart.value || null,
+        fecha_vencimiento: planningDue.value || null
+    };
+
+    savePlanningButton.disabled = true;
+    closePlanningButton.disabled = true;
+    planningMessage.textContent = 'Guardando cambios...';
+    planningMessage.className = '';
+
+    try {
+        const resultado = await api(
+            `/api/tareas/${tarea.id_tarea}/planificacion`,
+            {
+                method: 'PATCH',
+                body: JSON.stringify(datos)
+            }
+        );
+
+        planningDialog.close();
+
+        if (await cargarTareasProyecto()) {
+            informarTarea(resultado.mensaje || 'Planificación actualizada correctamente.');
+        }
+
+        notificarCambio();
+    } catch (error) {
+        planningMessage.textContent = error.message;
+        planningMessage.className = 'error';
+    } finally {
+        savePlanningButton.disabled = false;
+        closePlanningButton.disabled = false;
+    }
+});
+
 closeAssignmentButton.addEventListener('click', () => assignmentDialog.close());
 assignmentDialog.addEventListener('cancel', event => {
     if (closeAssignmentButton.disabled) event.preventDefault();
@@ -478,7 +591,9 @@ taskTable.addEventListener('click', async event => {
 
     boton.disabled = true;
     try {
-        if (boton.dataset.action === 'comments') {
+        if (boton.dataset.action === 'edit-planning') {
+            abrirPlanificacion(tarea);
+        } else if (boton.dataset.action === 'comments') {
             await abrirComentarios(tarea);
         } else if (boton.dataset.action === 'assign') {
             await abrirAsignacion(tarea);

@@ -6,6 +6,7 @@
     <title>Tareas | MyProyectoDevOps</title>
     <link rel="stylesheet" href="/assets/projects.css">
     <link rel="stylesheet" href="/assets/tasks.css">
+    <script src="/assets/taskFilters.js" defer></script>
     <script src="/assets/tasks.js" defer></script>
     <script src="/assets/sections.js" defer></script>
     <script src="/assets/header.js" defer></script>
@@ -137,20 +138,56 @@
                 <p id="task-message" role="status" aria-live="polite"></p>
             </form>
 
+            <section class="task-filters" aria-label="Filtros de tareas">
+                <div>
+                    <label for="task-filter-title">Nombre</label>
+                    <input id="task-filter-title" type="search" placeholder="Buscar por nombre">
+                </div>
+                <div>
+                    <label for="task-filter-description">Descripción</label>
+                    <input id="task-filter-description" type="search" placeholder="Buscar en la descripción">
+                </div>
+                <div>
+                    <label for="task-filter-status">Estado</label>
+                    <select id="task-filter-status">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en_proceso">En proceso</option>
+                        <option value="completada">Completada</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="task-filter-responsible">Responsable</label>
+                    <select id="task-filter-responsible">
+                        <option value="">Todos los responsables</option>
+                        <option value="__sin_asignar__">Sin asignar</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="task-filter-created">Fecha de creación</label>
+                    <input id="task-filter-created" type="date">
+                </div>
+                <button type="button" class="secondary" id="clear-task-filters">
+                    Limpiar filtros
+                </button>
+            </section>
+
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
                             <th>Tarea</th>
+                            <th>Descripción</th>
                             <th>Estado</th>
                             <th>Prioridad</th>
+                            <th>Creación</th>
                             <th>Vencimiento</th>
                             <th>Asignada a</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="tasks-table">
-                        <tr><td colspan="6">Selecciona un proyecto.</td></tr>
+                        <tr><td colspan="8">Selecciona un proyecto.</td></tr>
                     </tbody>
                 </table>
             </div>

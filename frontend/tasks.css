@@ -4,6 +4,27 @@
     overflow-wrap: anywhere;
 }
 
+.task-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid #e1e8f1;
+    border-radius: 10px;
+    background: #f4f7fb;
+}
+
+.task-filters > div {
+    display: grid;
+    gap: 6px;
+}
+
+.task-filters button {
+    margin: 0;
+}
+
 .task-row-actions {
     display: flex;
     flex-wrap: wrap;

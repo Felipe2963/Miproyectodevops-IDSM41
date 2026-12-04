@@ -2,6 +2,12 @@ const projectSelect = document.getElementById('task-project');
 const taskForm = document.getElementById('task-form');
 const taskTable = document.getElementById('tasks-table');
 const taskMessage = document.getElementById('task-message');
+const taskFilterTitle = document.getElementById('task-filter-title');
+const taskFilterDescription = document.getElementById('task-filter-description');
+const taskFilterStatus = document.getElementById('task-filter-status');
+const taskFilterResponsible = document.getElementById('task-filter-responsible');
+const taskFilterCreated = document.getElementById('task-filter-created');
+const clearTaskFilters = document.getElementById('clear-task-filters');
 const assignedTasksTable = document.getElementById('assigned-tasks-table');
 const assignedTasksMessage = document.getElementById('assigned-tasks-message');
 const commentsPanel = document.getElementById('comments-panel');
@@ -78,22 +84,33 @@ function renderizarTareas() {
     if (!projectSelect.value) {
         const fila = document.createElement('tr');
         const celda = crearCelda('Selecciona un proyecto para consultar sus tareas.');
-        celda.colSpan = 6;
+        celda.colSpan = 8;
         fila.appendChild(celda);
         taskTable.appendChild(fila);
         return;
     }
 
-    if (tareasProyecto.length === 0) {
+    const tareasFiltradas = filtrarTareas(tareasProyecto, {
+        titulo: taskFilterTitle.value,
+        descripcion: taskFilterDescription.value,
+        estado: taskFilterStatus.value,
+        responsable: taskFilterResponsible.value,
+        fechaCreacion: taskFilterCreated.value
+    });
+
+    if (tareasFiltradas.length === 0) {
         const fila = document.createElement('tr');
-        const celda = crearCelda('Este proyecto todavía no tiene tareas.');
-        celda.colSpan = 6;
+        const mensaje = tareasProyecto.length === 0
+            ? 'Este proyecto todavía no tiene tareas.'
+            : 'No hay tareas que coincidan con los filtros.';
+        const celda = crearCelda(mensaje);
+        celda.colSpan = 8;
         fila.appendChild(celda);
         taskTable.appendChild(fila);
         return;
     }
 
-    tareasProyecto.forEach(tarea => {
+    tareasFiltradas.forEach(tarea => {
         const fila = document.createElement('tr');
         const responsables = [...(tarea.responsables ?? [])]
             .sort((a, b) => a.localeCompare(b, 'es'));
@@ -112,8 +129,10 @@ function renderizarTareas() {
         }
         fila.append(
             crearCelda(tarea.titulo),
+            crearCelda(tarea.descripcion),
             crearCelda(estadosTarea.get(tarea.estado)),
             crearCelda(tarea.prioridad),
+            crearCelda(tarea.fecha_creacion ? String(tarea.fecha_creacion).slice(0, 10) : '—'),
             crearCelda(tarea.fecha_vencimiento || '—'),
             asignadaA
         );
@@ -152,12 +171,35 @@ function renderizarTareas() {
     });
 }
 
+function actualizarFiltroResponsable() {
+    const responsableSeleccionado = taskFilterResponsible.value;
+    const nombres = [...new Set(
+        tareasProyecto.flatMap(tarea => tarea.responsables || [])
+    )].sort((a, b) => a.localeCompare(b, 'es'));
+
+    taskFilterResponsible.replaceChildren(
+        new Option('Todos los responsables', ''),
+        new Option('Sin asignar', '__sin_asignar__')
+    );
+    nombres.forEach(nombre => {
+        taskFilterResponsible.add(new Option(nombre, nombre));
+    });
+
+    if (
+        responsableSeleccionado === '__sin_asignar__' ||
+        nombres.includes(responsableSeleccionado)
+    ) {
+        taskFilterResponsible.value = responsableSeleccionado;
+    }
+}
+
 async function cargarTareasProyecto() {
     if (commentsPanel.open) commentsPanel.close();
     tareaSeleccionada = null;
 
     if (!projectSelect.value) {
         tareasProyecto = [];
+        actualizarFiltroResponsable();
         createTaskButton.disabled = true;
         renderizarTareas();
         return false;
@@ -171,12 +213,14 @@ async function cargarTareasProyecto() {
         tareasProyecto = tareas.filter(
             tarea => Number(tarea.id_proyecto) === Number(projectSelect.value)
         );
+        actualizarFiltroResponsable();
         createTaskButton.disabled = false;
         renderizarTareas();
         informarTarea('');
         return true;
     } catch (error) {
         tareasProyecto = [];
+        actualizarFiltroResponsable();
         renderizarTareas();
         informarTarea(error.message, true);
         return false;
@@ -302,6 +346,19 @@ commentsPanel.addEventListener('close', () => {
 });
 
 projectSelect.addEventListener('change', cargarTareasProyecto);
+taskFilterTitle.addEventListener('input', renderizarTareas);
+taskFilterDescription.addEventListener('input', renderizarTareas);
+taskFilterStatus.addEventListener('change', renderizarTareas);
+taskFilterResponsible.addEventListener('change', renderizarTareas);
+taskFilterCreated.addEventListener('change', renderizarTareas);
+clearTaskFilters.addEventListener('click', () => {
+    taskFilterTitle.value = '';
+    taskFilterDescription.value = '';
+    taskFilterStatus.value = '';
+    taskFilterResponsible.value = '';
+    taskFilterCreated.value = '';
+    renderizarTareas();
+});
 document.getElementById('refresh-assigned-tasks')
     .addEventListener('click', cargarTareasAsignadas);
 
@@ -396,6 +453,7 @@ assignmentForm.addEventListener('submit', async event => {
         });
         tarea.responsables = [usuario.textContent];
         assignmentDialog.close();
+        actualizarFiltroResponsable();
         renderizarTareas();
         cargarTareasAsignadas();
         notificarCambio();

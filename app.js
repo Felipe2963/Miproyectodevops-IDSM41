@@ -31,17 +31,17 @@ app.use('/api/proyectos', projectsRouter);
 app.use('/api/responsables', responsablesRouter);
 
 app.get('/responsables', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login');
+    if (!req.session?.usuario) return res.redirect('/login/');
     res.sendFile(path.join(frontendPath, 'responsables.html'));
 });
 
 app.get('/tareas', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login');
+    if (!req.session?.usuario) return res.redirect('/login/');
     res.sendFile(path.join(frontendPath, 'tasks.html'));
 });
 
 app.get('/notificaciones', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login');
+    if (!req.session?.usuario) return res.redirect('/login/');
     res.sendFile(path.join(frontendPath, 'notifications.html'));
 });
 
@@ -52,7 +52,7 @@ app.use('/api/actividades', activitiesRouter);
 app.use('/api/notificaciones', notificationsRouter);
 
 app.get('/estados', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login');
+    if (!req.session?.usuario) return res.redirect('/login/');
     res.sendFile(path.join(frontendPath, 'estados.html'));
 });
 
@@ -65,7 +65,7 @@ app.use('/assets', express.static(frontendPath));
 // Página de proyectos protegida
 app.get('/projects', (req, res) => {
     if (!req.session || !req.session.usuario) {
-        return res.redirect('/login');
+        return res.redirect('/login/');
     }
 
     res.sendFile(path.join(frontendPath, 'projects.html'));
@@ -74,7 +74,7 @@ app.get('/projects', (req, res) => {
 // Dashboard
 app.get('/dashboard', (req, res) => {
     if (!req.session?.usuario) {
-        return res.redirect('/login');
+        return res.redirect('/login/');
     }
 
     res.sendFile(path.join(frontendPath, 'dashboard', 'dashboard.html'));
@@ -82,7 +82,7 @@ app.get('/dashboard', (req, res) => {
 
 // Ruta principal
 app.get('/', (req, res) => {
-    res.redirect('/login');
+    res.redirect('/login/');
 });
 
 if (require.main === module) {

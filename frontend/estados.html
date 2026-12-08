@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estados de tareas | MyProyectoDevOps</title>
+    <link rel="stylesheet" href="/assets/projects.css">
+    <link rel="stylesheet" href="/assets/comentarios.css">
+    <script src="/assets/estados.js" defer></script>
+    <script src="/assets/comentarios.js" defer></script>
+    <script src="/assets/header.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-brand"><h1>MyProyectoDevOps</h1><p>Cambio de estado de tareas</p></div>
+        <div class="header-actions">
+            <nav aria-label="Navegación principal">
+                <a href="/dashboard" class="link-login">Dashboard</a>
+                <a href="/projects" class="link-login">Proyectos</a>
+                <a href="/tareas" class="link-login">Tareas</a>
+                <a href="/estados" class="link-login" aria-current="page">Estados de tareas</a>
+                <a href="/responsables" class="link-login">Responsables</a>
+            </nav>
+            <div class="header-session">
+                <a class="header-notifications" id="header-notifications-link"
+                   href="/notificaciones" aria-label="Notificaciones: cargando">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                    <span class="notification-badge" id="header-notification-count">…</span>
+                </a>
+                <span>Hola, <strong id="header-user-name">...</strong></span>
+                <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
+                <span id="header-message" role="status" aria-live="polite"></span>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <section class="panel">
+            <h2>Estado de una tarea</h2>
+            <p>Selecciona una tarea de tus proyectos para actualizar su estado.</p>
+            <form id="estado-form">
+                <label for="tarea">Tarea</label>
+                <select id="tarea" required disabled><option value="">Cargando tareas...</option></select>
+                <p>Estado actual: <strong id="estado-actual">Selecciona una tarea</strong></p>
+                <label for="estado">Nuevo estado</label>
+                <select id="estado" required disabled>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en_proceso">En proceso</option>
+                    <option value="completada">Finalizada</option>
+                </select>
+                <div class="buttons">
+                    <button id="guardar" disabled>Guardar estado</button>
+                    <button id="recargar" type="button" class="secondary">Recargar tareas</button>
+                </div>
+            </form>
+            <p id="mensaje" role="status" aria-live="polite"></p>
+        </section>
+        <section class="panel comentarios" aria-labelledby="comentarios-titulo">
+            <h2 id="comentarios-titulo">Comentarios de tareas</h2>
+            <label for="comentarios-tarea">Tarea para comentar</label>
+            <select id="comentarios-tarea" disabled></select>
+            <div id="comentarios-lista"></div>
+            <form id="comentarios-form" hidden>
+                <label for="comentarios-contenido">Comentario</label>
+                <textarea id="comentarios-contenido" rows="3" maxlength="2000" required></textarea>
+                <div class="buttons">
+                    <button id="comentarios-enviar">Publicar comentario</button>
+                    <button type="button" id="comentarios-cancelar" class="secondary" hidden>Cancelar edición</button>
+                </div>
+            </form>
+            <p id="comentarios-mensaje" role="status"></p>
+        </section>
+    </main>
+</body>
+</html>

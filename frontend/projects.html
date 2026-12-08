@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de proyectos | MyProyectoDevOps</title>
+    <link rel="stylesheet" href="/assets/projects.css">
+    <script src="/assets/projects.js" defer></script>
+    <script src="/assets/sections.js" defer></script>
+    <script src="/assets/header.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-brand">
+        <h1>MyProyectoDevOps</h1>
+        <p>Administración de proyectos</p>
+    </div>
+    <div class="header-actions">
+        <nav aria-label="Navegación principal">
+            <a href="/dashboard" class="link-login">Dashboard</a>
+            <a href="/projects" class="link-login" aria-current="page">Proyectos</a>
+            <a href="/tareas" class="link-login">Tareas</a>
+            <a href="/estados" class="link-login">Estados de tareas</a>
+            <a href="/responsables" class="link-login">Responsables</a>
+        </nav>
+        <div class="header-session">
+            <a class="header-notifications" id="header-notifications-link"
+               href="/notificaciones" aria-label="Notificaciones: cargando">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                    <path d="M10 21h4"></path>
+                </svg>
+                <span class="notification-badge" id="header-notification-count">…</span>
+            </a>
+            <span>Hola, <strong id="header-user-name">...</strong></span>
+            <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
+            <span id="header-message" role="status" aria-live="polite"></span>
+        </div>
+    </div>
+</header>
+
+<main class="container workspace">
+    <section class="page-intro">
+        <div>
+            <p class="page-eyebrow">GESTIÓN DEL EQUIPO</p>
+            <h2>Proyectos</h2>
+            <p>Crea y administra los proyectos de tu equipo.</p>
+        </div>
+        <button type="button" class="primary-link" data-show-section="create-project">+ Crear proyecto</button>
+    </section>
+
+    <nav class="page-shortcuts" aria-label="Secciones">
+        <button type="button" aria-controls="projects-panel" aria-pressed="true">Mis proyectos</button>
+        <button type="button" aria-controls="create-project" aria-pressed="false">Crear proyecto</button>
+    </nav>
+
+    <p id="mensaje" role="status"></p>
+
+    <section class="panel" id="create-project" hidden>
+        <div class="panel-heading">
+            <div>
+                <h2 id="form-title">Crear proyecto</h2>
+                <p>Completa la información básica para registrar un proyecto.</p>
+            </div>
+        </div>
+
+        <form id="project-form" class="project-form">
+            <input type="hidden" id="project-id">
+
+            <div class="form-field form-field-wide">
+                <label for="nombre">Nombre del proyecto</label>
+                <input type="text" id="nombre" maxlength="150" required>
+            </div>
+
+            <div class="form-field form-field-wide">
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" rows="3"></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="estado">Estado</label>
+                <select id="estado">
+                    <option value="pendiente">Pendiente</option>
+                    <option value="activo">Activo</option>
+                    <option value="finalizado">Finalizado</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="fecha_inicio">Fecha de inicio</label>
+                <input type="date" id="fecha_inicio">
+            </div>
+
+            <div class="form-field">
+                <label for="fecha_fin">Fecha de finalización</label>
+                <input type="date" id="fecha_fin">
+            </div>
+
+            <div class="buttons form-field-wide">
+                <button type="submit" id="save-button">
+                    Guardar proyecto
+                </button>
+                <button type="reset" class="secondary">
+                    Limpiar
+                </button>
+            </div>
+        </form>
+
+    </section>
+
+    <section class="panel" id="projects-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Proyectos registrados</h2>
+                <p>Consulta y administra tus proyectos desde la tabla.</p>
+            </div>
+            <a class="button-link" href="/tareas">Ir a tareas</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Estado</th>
+                        <th>Inicio</th>
+                        <th>Finalización</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="projects-table">
+                    <tr>
+                        <td colspan="6">Cargando proyectos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<dialog id="details-dialog">
+    <h2>Detalles del proyecto</h2>
+    <div id="details-content"></div>
+    <button type="button" id="close-dialog">Cerrar</button>
+</dialog>
+
+</body>
+</html>

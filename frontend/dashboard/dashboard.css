@@ -1,0 +1,244 @@
+.dashboard {
+    --secundario: #65748b;
+    --borde: #e1e8f1;
+    --pendiente: #8496b0;
+    --proceso: #3159d9;
+    --finalizada: #172b55;
+}
+
+.dashboard .page-shortcuts {
+    margin-bottom: 18px;
+}
+
+.dashboard h3 {
+    margin: 0;
+    color: #244b91;
+    font-size: 21px;
+    line-height: 1.25;
+}
+
+.dashboard ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.indicadores,
+.resumen-proyectos,
+.tablero {
+    display: grid;
+    gap: 18px;
+}
+
+.indicadores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 20px;
+}
+
+.indicador,
+.panel-dashboard,
+.columna {
+    min-width: 0;
+    border: 1px solid var(--borde);
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 4px 14px rgb(23 43 85 / 5%);
+}
+
+.indicador {
+    padding: 19px 24px;
+}
+
+.indicador dt {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.indicador dd {
+    margin: 7px 0 0;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Gráfica y lista de proyectos */
+
+.resumen-proyectos {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    margin-bottom: 22px;
+}
+
+.panel-dashboard {
+    padding: 24px;
+}
+
+.panel-grafica {
+    background: #f4f7fb;
+    border-color: #dfe7f2;
+}
+
+.dashboard .grafica,
+.dashboard .lista-proyectos {
+    margin-top: 18px;
+}
+
+.fila-grafica {
+    display: grid;
+    grid-template-columns: minmax(120px, 32%) minmax(0, 1fr) 3ch;
+    align-items: center;
+    gap: 14px;
+    min-height: 42px;
+    margin-bottom: 8px;
+}
+
+.nombre-proyecto,
+.fila-proyecto strong,
+.tarjeta-tarea strong,
+.tarjeta-tarea span {
+    overflow-wrap: anywhere;
+}
+
+.fila-grafica > strong:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.barra {
+    display: flex;
+    height: 24px;
+    width: var(--ancho);
+    overflow: hidden;
+    border-radius: 30px;
+}
+
+.segmento {
+    flex: var(--cantidad) 1 0;
+}
+
+.segmento.pendiente {
+    background: var(--pendiente);
+}
+
+.segmento.en_proceso {
+    background: var(--proceso);
+}
+
+.segmento.completada {
+    background: var(--finalizada);
+}
+
+.leyenda {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: 22px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.texto-pendiente { color: #526581; }
+.texto-proceso { color: #3159d9; }
+.texto-finalizada { color: #172b55; }
+
+.enlace-proyectos {
+    color: inherit;
+    text-decoration: none;
+}
+
+.enlace-proyectos:hover,
+.enlace-proyectos:focus-visible {
+    text-decoration: underline;
+}
+
+.fila-proyecto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 0;
+}
+
+.fila-proyecto + .fila-proyecto {
+    border-top: 1px solid var(--borde);
+}
+
+.cantidad {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #e5f1ff;
+    color: #25496f;
+    font-size: 14px;
+}
+
+/* Tablero de tareas */
+
+.tablero {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+}
+
+.columna {
+    overflow: hidden;
+}
+
+.columna h3 {
+    padding: 15px 20px;
+    font-size: 19px;
+}
+
+.cabecera-pendiente { background: #eff3f8; }
+.cabecera-proceso { background: #eaf1ff; }
+.cabecera-finalizada { background: #dce6fa; }
+
+.dashboard .lista-tareas {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+}
+
+.tarjeta-tarea {
+    display: grid;
+    gap: 5px;
+    padding: 14px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.tarjeta-tarea span,
+.vacio {
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+.vacio {
+    padding-block: 8px;
+}
+
+#mensaje.error {
+    color: #9c3025;
+}
+@media (max-width: 800px) {
+    .indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resumen-proyectos,
+    .tablero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 400px) {
+    .fila-grafica {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 3ch;
+        gap: 8px;
+    }
+
+    .indicador {
+        padding: 14px;
+    }
+}

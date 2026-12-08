@@ -1,6 +1,7 @@
 
 const express = require('express');
 const path = require('node:path');
+const os = require('node:os');
 
 const loginRouter = require('./backend/login');
 const projectsRouter = require('./backend/projects');
@@ -12,7 +13,8 @@ const notificationsRouter = require('./backend/notifications');
 const sessionMiddleware = require('./backend/session');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
+const HOST = '0.0.0.0';
 
 const frontendPath = path.join(__dirname, 'frontend');
 
@@ -80,16 +82,22 @@ app.get('/dashboard', (req, res) => {
 
 // Ruta principal
 app.get('/', (req, res) => {
-    res.status(200).json({
-        mensaje: 'Servidor Backend funcionando correctamente',
-        responsable: 'Jose Ramon Caro Salas',
-        estado: 'OK'
-    });
+    res.redirect('/login/');
 });
 
 if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log(`Servidor funcionando en http://localhost:${PORT}`);
+    const server = app.listen(PORT, HOST, () => {
+        const puerto = server.address().port;
+        console.log(`Servidor funcionando en http://localhost:${puerto}`);
+        console.log('Direcciones disponibles en la red local:');
+
+        for (const [nombre, interfaces] of Object.entries(os.networkInterfaces())) {
+            for (const interfaz of interfaces || []) {
+                if (interfaz.family === 'IPv4' && !interfaz.internal) {
+                    console.log(`  ${nombre}: http://${interfaz.address}:${puerto}`);
+                }
+            }
+        }
     });
 }
 

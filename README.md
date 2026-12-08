@@ -20,7 +20,9 @@ Aplicación web para la **gestión de proyectos, tareas y colaboración entre us
 - [Pruebas e integración continua](#pruebas-e-integración-continua)
 - [Documentación](#documentación)
 - [Contribución](#contribución)
-- [Créditos y licencia](#créditos-y-licencia)
+- [Autores](#autores)
+- [Licencia](#licencia)
+- [Registro de actividades (auditoría)](#registro-de-actividades-auditoría)
 
 ## Funcionalidades
 
@@ -206,10 +208,38 @@ git push -u origin feature/mi-mejora
 
 Mantén los cambios acotados, documenta las nuevas rutas, evita subir credenciales y no integres cambios con pruebas fallidas.
 
-## Créditos y licencia
+## Autores
 
-Proyecto académico desarrollado por estudiantes de **IDSM41** para la asignatura **Gestión de Procesos de Software**, Universidad Tecnológica de Ciudad Juárez (UTCJ).
+Proyecto desarrollado por estudiantes de la asignatura **Gestión de Procesos de Software**.
 
-Docente: Sueisen Ibeth Barraza Rojas. Periodo indicado en el README original: mayo–agosto de 2026.
+**Profesor(a):** Sueisen Ibeth Barraza Rojas
+**Grupo:** IDSM41
+**Universidad:** UTCJ
+**Periodo:** Mayo-agosto 2026
 
-Distribuido bajo la [licencia MIT](LICENSE).
+---
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia MIT.x  
+
+## Registro de actividades (auditoría)
+
+El backend registra automáticamente las siguientes acciones de usuarios autenticados:
+
+- `INICIO_SESION`: inicio de sesión exitoso.
+- `CREAR_PROYECTO`: creación de un proyecto.
+- `CREAR_TAREA`: creación de una tarea.
+- `CAMBIAR_ESTADO`: cambio de estado de una tarea, incluyendo estado anterior y nuevo.
+
+### Preparar la base de datos
+
+Ejecuta el script `database/schema.sql` en MySQL. Si la base de datos ya existe, puedes ejecutar únicamente el bloque `CREATE TABLE IF NOT EXISTS registros_actividad` que aparece al final del archivo.
+
+### Consultar el historial
+
+Con una sesión iniciada, realiza una petición `GET /api/actividades`. La API devuelve hasta los últimos 200 registros del usuario autenticado; no permite consultar el historial de otros usuarios.
+
+### Pruebas
+
+Ejecuta `npm test`. Las pruebas de creación de proyecto y cambio de estado comprueban también que se invoque el registro de auditoría.

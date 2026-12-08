@@ -1,6 +1,7 @@
 
 const express = require('express');
 const path = require('node:path');
+const os = require('node:os');
 
 const loginRouter = require('./backend/login');
 const projectsRouter = require('./backend/projects');
@@ -12,7 +13,8 @@ const notificationsRouter = require('./backend/notifications');
 const sessionMiddleware = require('./backend/session');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
+const HOST = '0.0.0.0';
 
 const frontendPath = path.join(__dirname, 'frontend');
 
@@ -29,17 +31,17 @@ app.use('/api/proyectos', projectsRouter);
 app.use('/api/responsables', responsablesRouter);
 
 app.get('/responsables', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login/');
+    if (!req.session?.usuario) return res.redirect('/login');
     res.sendFile(path.join(frontendPath, 'responsables.html'));
 });
 
 app.get('/tareas', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login/');
+    if (!req.session?.usuario) return res.redirect('/login');
     res.sendFile(path.join(frontendPath, 'tasks.html'));
 });
 
 app.get('/notificaciones', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login/');
+    if (!req.session?.usuario) return res.redirect('/login');
     res.sendFile(path.join(frontendPath, 'notifications.html'));
 });
 
@@ -50,7 +52,7 @@ app.use('/api/actividades', activitiesRouter);
 app.use('/api/notificaciones', notificationsRouter);
 
 app.get('/estados', (req, res) => {
-    if (!req.session?.usuario) return res.redirect('/login/');
+    if (!req.session?.usuario) return res.redirect('/login');
     res.sendFile(path.join(frontendPath, 'estados.html'));
 });
 
@@ -63,7 +65,7 @@ app.use('/assets', express.static(frontendPath));
 // Página de proyectos protegida
 app.get('/projects', (req, res) => {
     if (!req.session || !req.session.usuario) {
-        return res.redirect('/login/');
+        return res.redirect('/login');
     }
 
     res.sendFile(path.join(frontendPath, 'projects.html'));
@@ -72,7 +74,7 @@ app.get('/projects', (req, res) => {
 // Dashboard
 app.get('/dashboard', (req, res) => {
     if (!req.session?.usuario) {
-        return res.redirect('/login/');
+        return res.redirect('/login');
     }
 
     res.sendFile(path.join(frontendPath, 'dashboard', 'dashboard.html'));
@@ -80,16 +82,22 @@ app.get('/dashboard', (req, res) => {
 
 // Ruta principal
 app.get('/', (req, res) => {
-    res.status(200).json({
-        mensaje: 'Servidor Backend funcionando correctamente',
-        responsable: 'Jose Ramon Caro Salas',
-        estado: 'OK'
-    });
+    res.redirect('/login');
 });
 
 if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log(`Servidor funcionando en http://localhost:${PORT}`);
+    const server = app.listen(PORT, HOST, () => {
+        const puerto = server.address().port;
+        console.log(`Servidor funcionando en http://localhost:${puerto}`);
+        console.log('Direcciones disponibles en la red local:');
+
+        for (const [nombre, interfaces] of Object.entries(os.networkInterfaces())) {
+            for (const interfaz of interfaces || []) {
+                if (interfaz.family === 'IPv4' && !interfaz.internal) {
+                    console.log(`  ${nombre}: http://${interfaz.address}:${puerto}`);
+                }
+            }
+        }
     });
 }
 
